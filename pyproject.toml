@@ -51,6 +51,3 @@ exclude_lines = [
     "if __name__ == .__main__.:",
     "raise NotImplementedError",
 ]
-
-[tool.uv]
-# Inherits workspace settings from root pyproject.toml

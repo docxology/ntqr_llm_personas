@@ -99,7 +99,7 @@ workspace `projects/working/`, scaffolded from the canonical meta-template
   template-compatible hydration layer:
   `scripts/z_generate_manuscript_variables.py` writes `output/manuscript/`,
   `output/data/manuscript_variables.json`, and `output/figures/`.
-- Targeted template render succeeds from `/Users/4d/Documents/GitHub/template`:
+- Targeted template render succeeds from a sibling `docxology/template` checkout:
   `uv run python scripts/03_render_pdf.py --project ntqr_llm_personas`. The PDF
   is `output/pdf/ntqr_llm_personas_combined.pdf` with the template cover page,
   cross-referenced figures/tables/equations, and no unresolved tokens.
@@ -141,12 +141,10 @@ load.
   cached sweep as the experiment record unless a new stochastic replicate is
   explicitly desired.
 
-## Cleanup left for you (not done — to avoid risk / preserve history)
-- The ORIGINAL repo at `~/Documents/GitHub/IntroductionToAlgebraicEvaluation`
-  is PRESERVED (incl. its `.git` history and old `.venv`). Delete it when
-  you've confirmed this copy is good: `rm -rf <that path>`.
-- Naming: `outputs/` remains the experiment-data root; `output/` is now the
+## Environment and layout
+- Naming: `outputs/` is the experiment-data root; `output/` is the
   template-render root populated by `scripts/z_generate_manuscript_variables.py`.
-- `pyproject.toml` / `uv.lock` are the template's defaults (numpy/scipy/pandas);
-  our actual deps are `ntqr` (editable, from `python/`) + matplotlib + sympy +
-  ruff/black/pytest. Update pyproject to match if you want `uv sync` to work.
+- `pyproject.toml` declares the real dependency set (matplotlib, numpy, pyyaml,
+  sympy; pytest/pytest-cov/ruff/black in the `dev` extra) and `uv.lock` resolves
+  it, so `uv sync --extra dev` builds `.venv`. The vendored `ntqr` is installed
+  separately and editable: `uv pip install -e ./python`.

@@ -43,8 +43,10 @@ work, already noted).
 - Render via `.venv/bin/python` (uv build is broken by flat-layout pyproject).
 - Q=64 scenarios, 3 personas, 6 models, headline temp=0.1 with binary JSON
   Schema (cache key includes `t0.1`, `v3_binary_schema`, and prompt hash).
-- Figures at `outputs/llm/multi_llm_personas_evaluation/<stem>.png`; manuscript at
-  `manuscript/manuscript.md` ⇒ embed path `../outputs/llm/multi_llm_personas_evaluation/<stem>.png`.
+- Figures generated under `outputs/{llm,sim,validation}/<script_stem>/`; the
+  manuscript at `manuscript/manuscript.md` embeds them as
+  `../output/figures/<stem>.png` — the hydration copy written by
+  `scripts/z_generate_manuscript_variables.py`.
 - Every new `{{TOKEN}}` must be defined in `_values.py` or render fails loudly.
 
 ## Goal

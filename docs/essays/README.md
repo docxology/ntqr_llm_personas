@@ -134,18 +134,23 @@ paradigm." height="400"> <figcaption> Figure Caption: <b>Bypassing the
 principal/agent relationship of evaluation to make us safer.</b> </figcaption>
 </figure> </p>
 
+These essays are vendored from the upstream
+[`andrescorrada/IntroductionToAlgebraicEvaluation`](https://github.com/andrescorrada/IntroductionToAlgebraicEvaluation)
+repository; the `img/...` figures referenced inside them live there, not in this
+checkout.
+
 ## Guide to the repository
 
-- [**AlgebraicEvaluation.py**](./AlgebraicEvaluation.py): This Python code
-  contains basic utilities showing how you can turn the counts of voting
-  patterns by binary classifiers into an algebraic formalism for carrying out
-  perfect evaluation of binary classifiers **IF** they are error independent in
-  the sample. The code details all the sample statistics that are sufficient to
+- [**`python/src/ntqr/`**](../../python/src/ntqr): This Python code contains
+  basic utilities showing how you can turn the counts of voting patterns by
+  binary classifiers into an algebraic formalism for carrying out perfect
+  evaluation of binary classifiers **IF** they are error independent in the
+  sample. The code details all the sample statistics that are sufficient to
   write down an exact representation of the algebraic ideal associated with
   evaluation (the evaluation ideal).
 
 -
-  [**EvaluationIdealAndVarietyErrorIndependentTrio.nb**](./EvaluationIdealAndVarietyErorrIndependentTrio.nb):
+  [**EvaluationIdealAndVarietyErrorIndependentTrio.pdf**](./EvaluationIdealAndVarietyErrorIndependentTrio.pdf):
   The mathematics of algebraic evaluation is algebraic geometry. Since you are
   estimating sample statistics, you get to work in a finite dimensional space
   where all parameters are known. You can build exact polynomial representations

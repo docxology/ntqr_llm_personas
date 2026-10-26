@@ -1,9 +1,9 @@
 # AGENTS: ntqr_llm_personas
 
 Technical specification for the algebraic-evaluation study that recovers
-LLM-persona accuracies from unlabeled votes. This project currently lives under
-`projects/working/`, so run and render it standalone with the commands below
-rather than through the sibling template pipeline.
+LLM-persona accuracies from unlabeled votes. The project is a standalone
+checkout, so run and render it with the commands below rather than through the
+sibling template pipeline.
 
 ## Purpose
 
