@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hydrate manuscript variables for the docxology/template renderer.
 
-The standalone project renderer writes ``manuscript/{manuscript,supplemental}.md``.
+The standalone project renderer writes ``docs/manuscript/{manuscript,supplemental}.md``.
 The sibling template renderer prefers ``output/manuscript/*.md`` and
 ``output/figures/*.png``. This script bridges those interfaces without changing
 the experiment math: it computes the same `_values.py` token map, writes it to
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MANUSCRIPT_DIR = ROOT / "manuscript"
+MANUSCRIPT_DIR = ROOT / "docs" / "manuscript"
 OUT_DIR = ROOT / "outputs" / "llm" / "multi_llm_personas_evaluation"
 OUTPUT_MANUSCRIPT = ROOT / "output" / "manuscript"
 OUTPUT_DATA = ROOT / "output" / "data"
@@ -28,6 +28,7 @@ OUTPUT_FIGURES = ROOT / "output" / "figures"
 sys.path.insert(0, str(ROOT / "scripts" / "manuscript"))
 import _values  # noqa: E402
 import render  # noqa: E402
+from publication import write_registries  # noqa: E402
 
 FIGURES: tuple[tuple[Path, Path | None], ...] = (
     (
@@ -239,7 +240,7 @@ TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
 
 def _template_path_text(text: str) -> str:
-    return text.replace("../output/figures/", "../figures/")
+    return text.replace("../../output/figures/", "../figures/")
 
 
 def _split_main(text: str) -> dict[str, str]:
@@ -312,7 +313,8 @@ def main() -> int:
         if path.exists():
             path.unlink()
 
-    for filename, section in _split_main(main_text).items():
+    sections = _split_main(main_text)
+    for filename, section in sections.items():
         body = _template_path_text(section)
         if TOKEN_RE.search(body):
             raise KeyError(f"unresolved token in generated section {filename}")
@@ -326,7 +328,16 @@ def main() -> int:
     )
 
     _copy_auxiliary_files()
+    config = OUTPUT_MANUSCRIPT / "config.yaml"
+    roster = [name for name in sections if name != SECTION_FILES["references"]]
+    roster.extend(("S01_supplemental.md", SECTION_FILES["references"]))
+    ordering = "\n".join(f"    - {name}" for name in roster)
+    with config.open("a", encoding="utf-8") as handle:
+        handle.write(
+            f"\n# Generated manuscript ordering\nfront_matter:\n  files:\n{ordering}\n"
+        )
     _copy_figures()
+    write_registries(ROOT, main_text, values, FIGURES)
     print(OUTPUT_DATA / "manuscript_variables.json")
     return 0
 

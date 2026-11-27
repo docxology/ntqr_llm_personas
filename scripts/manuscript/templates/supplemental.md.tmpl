@@ -39,8 +39,8 @@ Two tempting alternatives are rejected on principle:
 
 1. **Pick the solution closest to the true prevalence.** This peeks at the
    ground truth, so it is not unsupervised. It also fails outright when the two
-   candidate prevalences are symmetric about 0.5 (e.g. 0.46 vs 0.54), where
-   "closest to 0.5" is a coin flip.
+   candidate prevalences are symmetric about 0.5, since both roots are the
+   same distance from that midpoint.
 2. **Pick by internal consistency.** Both solutions are *exactly* consistent —
    that is the whole point — so consistency cannot break the tie.
 

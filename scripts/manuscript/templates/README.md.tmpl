@@ -27,9 +27,10 @@ the multi-LLM persona pipeline in `scripts/llm/`.
 Three versioned system-prompted trader personas
 (`{{PROMPT_VERSION}}`, `{{PROMPT_HASH}}`) judge
 {{Q}} binary market scenarios; the same trio runs through {{N_MODELS_W}} local
-LLMs. On {{EVAL_MODEL_PHRASE}} ({{EVAL_SET}}), purely algebraic,
-answer-key-free evaluation {{ABSTRACT_RECOVERY}}. {{ABSTRACT_FAILURE}} The non-obvious
-result: {{ABSTRACT_DISAGREEMENT}} — so evaluability is gated by a
+LLMs. The answer-key-free algebra evaluated {{EVAL_MODEL_PHRASE}}
+({{EVAL_SET}}). In this cached comparison, {{FIG4_SENTENCE}}.
+For `{{BEST_MODEL}}`, the algebra {{ABSTRACT_RECOVERY}}.
+{{ABSTRACT_FAILURE}} {{ABSTRACT_DISAGREEMENT}} — so evaluability is gated by a
 **per-judge** condition (every judge must vary), not by ensemble disagreement.
 A label-free **evaluability diagnostic** predicted exactly which models the
 algebra could solve, with no answer key.

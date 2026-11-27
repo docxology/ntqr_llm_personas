@@ -38,7 +38,7 @@ computed from the run, never typed by hand.
    scripts/manuscript/render.py  ── fills templates/*.md.tmpl ───────────┘
                      │  (fails loudly on unknown / leftover token)
                      ▼
-   manuscript/{manuscript,supplemental,README}.md   (GENERATED — do not edit)
+   docs/manuscript/{manuscript,supplemental,README}.md   (GENERATED — do not edit)
 ```
 
 ## Layers

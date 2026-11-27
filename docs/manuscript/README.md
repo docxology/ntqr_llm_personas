@@ -27,9 +27,10 @@ the multi-LLM persona pipeline in `scripts/llm/`.
 Three versioned system-prompted trader personas
 (`v3_binary_schema`, `4d157f84885a`) judge
 64 binary market scenarios; the same trio runs through six local
-LLMs. On the five models whose three judges all varied (`mistral:latest`, `gemma4:latest`, `gemma3:4b`, `gemma2:2b`, `granite4.1:3b`), purely algebraic,
-answer-key-free evaluation recovered persona accuracies to a mean absolute error of **0.012**, within the 0.102 sampling-noise floor across all six per-label accuracy terms, with no labels -- including a persona's genuinely poor bullish accuracy of **0.57**, recovered as **0.59**. The other model collapsed at least one persona into a **constant classifier** (a judge that voted one way on all 64 scenarios), which makes the error-independent algebra unsolvable. The non-obvious
-result: Aggregate disagreement separated this run only because the unevaluable model(s) collapsed to 0.00; the five evaluable models spanned 0.03–0.23 — so evaluability is gated by a
+LLMs. The answer-key-free algebra evaluated the five models whose three judges all varied
+(`mistral:latest`, `gemma4:latest`, `gemma3:4b`, `gemma2:2b`, `granite4.1:3b`). In this cached comparison, recovery MAE across the 5 evaluable models ranges from 0.012 to 0.054 (mean 0.028). `mistral:latest` has the lowest recovery MAE (0.012).
+For `mistral:latest`, the algebra recovered persona accuracies to a mean absolute error of **0.012**, within the 0.102 sampling-noise floor across all six per-label accuracy terms, with no labels -- including a persona's genuinely poor bullish accuracy of **0.57**, recovered as **0.59**.
+The other model collapsed at least one persona into a **constant classifier** (a judge that voted one way on all 64 scenarios), which makes the error-independent algebra unsolvable. Aggregate disagreement separated this run only because the unevaluable model(s) collapsed to 0.00; the five evaluable models spanned 0.03–0.23 — so evaluability is gated by a
 **per-judge** condition (every judge must vary), not by ensemble disagreement.
 A label-free **evaluability diagnostic** predicted exactly which models the
 algebra could solve, with no answer key.

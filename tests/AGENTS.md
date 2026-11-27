@@ -6,7 +6,7 @@
 | `test_simulation.py` | `scripts/llm/_simulation.py` — the synthetic-judge harness |
 | `test_bootstrap.py` | `scripts/llm/_bootstrap.py` — the scenario bootstrap of the recovery MAE |
 | `test_validation_report.py` | `scripts/validation/statistical_validation_report.py` — the claim-check report |
-| `test_manuscript_render.py` | `scripts/manuscript/render.py` — `{{TOKEN}}` substitution, the drift gate |
+| `test_manuscript_render.py` | Token substitution, source drift, the multi-model MAE range and mean, and required evidence for the worked example |
 | `test_llm_analysis.py` | The LLM analysis path |
 
 ## Rules
