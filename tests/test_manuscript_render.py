@@ -16,6 +16,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS / "manuscript"))
 
@@ -23,7 +25,7 @@ import _values  # noqa: E402
 import render  # noqa: E402
 
 OUT = SCRIPTS.parent / "outputs" / "llm" / "multi_llm_personas_evaluation"
-REFERENCES = SCRIPTS.parent / "manuscript" / "references.bib"
+REFERENCES = SCRIPTS.parent / "docs" / "manuscript" / "references.bib"
 TEMPLATES = SCRIPTS / "manuscript" / "templates"
 
 
@@ -111,6 +113,40 @@ def test_headline_numbers_match_artifacts():
     )
 
 
+def test_scorecard_reports_the_range_mean_and_named_winner():
+    summary = _values._load(OUT / "summary.json")
+    rows = [
+        row
+        for row in summary["ranking_by_recovery_mae"]
+        if row.get("recovery_mae") is not None
+    ]
+    assert len({row["recovery_mae"] for row in rows}) > 1
+    values = _values.compute_values(OUT)
+    errors = [row["recovery_mae"] for row in rows]
+    best = min(rows, key=lambda row: row["recovery_mae"])
+    sentence = values["FIG4_SENTENCE"]
+    assert f"from {min(errors):.3f} to {max(errors):.3f}" in sentence
+    assert f"mean {sum(errors) / len(errors):.3f}" in sentence
+    assert f"`{best['model']}`" in sentence
+    root = SCRIPTS.parent / "docs" / "manuscript"
+    rendered = render.render_all()
+    best_example = f"For `{best['model']}`, the algebra"
+    abstract = _section(
+        rendered[root / "manuscript.md"], "# Abstract", "# Introduction"
+    )
+    readme_summary = _section(
+        rendered[root / "README.md"], "## The one-paragraph version", "## Data"
+    )
+    for section in (abstract, readme_summary):
+        assert sentence in section
+        assert best_example in section
+
+
+def test_worked_example_requires_cached_votes(tmp_path):
+    with pytest.raises(FileNotFoundError, match="vote counts"):
+        _values._worked_example(tmp_path, "mistral:latest", {})
+
+
 def test_headline_run_is_low_temperature_schema_contract():
     if not (OUT / "summary.json").exists():
         print("[SKIP] no summary.json — run the sweep first")
@@ -155,25 +191,25 @@ def test_rendered_manuscript_figure_inventory_has_sidecars():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
     links = re.findall(r"!\[.*?\]\(([^)]+\.png)\)", manuscript, re.S)
     expected_sidecars = {
-        "../output/figures/evaluation_pipeline.png": "../output/figures/evaluation_pipeline.data.json",
-        "../output/figures/disagreement_vs_evaluability.png": "../output/figures/disagreement_vs_evaluability.data.json",
-        "../output/figures/best_model_recovery.png": "../output/figures/best_model_recovery.data.json",
-        "../output/figures/recovered_vs_true_scatter.png": "../output/figures/recovered_vs_true_scatter.data.json",
-        "../output/figures/validation_accuracy_heatmap.png": "../output/figures/validation_accuracy_heatmap.data.json",
-        "../output/figures/evaluability_diagnostic.png": "../output/figures/evaluability_diagnostic.data.json",
-        "../output/figures/prompt_compliance.png": "../output/figures/prompt_compliance.data.json",
-        "../output/figures/temperature_schema_comparison.png": "../output/figures/temperature_schema_comparison.data.json",
-        "../output/figures/scenario_hardness.png": "../output/figures/scenario_hardness.data.json",
-        "../output/figures/recovery_mae_by_model.png": "../output/figures/recovery_mae_by_model.data.json",
-        "../output/figures/synthetic_convergence.png": "../output/figures/synthetic_convergence.data.json",
-        "../output/figures/synthetic_alarm.png": "../output/figures/synthetic_alarm.data.json",
-        "../output/figures/bootstrap_recovery_mae.png": "../output/figures/bootstrap_recovery_mae.data.json",
-        "../output/figures/synthetic_tiebreak.png": "../output/figures/synthetic_tiebreak.data.json",
-        "../output/figures/synthetic_mv_vs_ei.png": "../output/figures/synthetic_mv_vs_ei.data.json",
-        "../output/figures/validation_matrix.png": "../output/figures/validation_matrix.data.json",
+        "../../output/figures/evaluation_pipeline.png": "../../output/figures/evaluation_pipeline.data.json",
+        "../../output/figures/disagreement_vs_evaluability.png": "../../output/figures/disagreement_vs_evaluability.data.json",
+        "../../output/figures/best_model_recovery.png": "../../output/figures/best_model_recovery.data.json",
+        "../../output/figures/recovered_vs_true_scatter.png": "../../output/figures/recovered_vs_true_scatter.data.json",
+        "../../output/figures/validation_accuracy_heatmap.png": "../../output/figures/validation_accuracy_heatmap.data.json",
+        "../../output/figures/evaluability_diagnostic.png": "../../output/figures/evaluability_diagnostic.data.json",
+        "../../output/figures/prompt_compliance.png": "../../output/figures/prompt_compliance.data.json",
+        "../../output/figures/temperature_schema_comparison.png": "../../output/figures/temperature_schema_comparison.data.json",
+        "../../output/figures/scenario_hardness.png": "../../output/figures/scenario_hardness.data.json",
+        "../../output/figures/recovery_mae_by_model.png": "../../output/figures/recovery_mae_by_model.data.json",
+        "../../output/figures/synthetic_convergence.png": "../../output/figures/synthetic_convergence.data.json",
+        "../../output/figures/synthetic_alarm.png": "../../output/figures/synthetic_alarm.data.json",
+        "../../output/figures/bootstrap_recovery_mae.png": "../../output/figures/bootstrap_recovery_mae.data.json",
+        "../../output/figures/synthetic_tiebreak.png": "../../output/figures/synthetic_tiebreak.data.json",
+        "../../output/figures/synthetic_mv_vs_ei.png": "../../output/figures/synthetic_mv_vs_ei.data.json",
+        "../../output/figures/validation_matrix.png": "../../output/figures/validation_matrix.data.json",
     }
     assert len(links) == 16
     assert set(links) == set(expected_sidecars)
@@ -181,8 +217,8 @@ def test_rendered_manuscript_figure_inventory_has_sidecars():
         print("[SKIP] template figure hydration has not been run")
         return
     for image, sidecar in expected_sidecars.items():
-        image_path = (repo / "manuscript" / image).resolve()
-        sidecar_path = (repo / "manuscript" / sidecar).resolve()
+        image_path = (repo / "docs" / "manuscript" / image).resolve()
+        sidecar_path = (repo / "docs" / "manuscript" / sidecar).resolve()
         assert image_path.exists(), image
         assert sidecar_path.exists(), sidecar
         doc = json.loads(sidecar_path.read_text())
@@ -225,7 +261,7 @@ def test_manuscript_has_reader_map_and_validation_matrix():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
     assert (
         "## Reader map: what is observed, recovered, and checked {#sec:reader-map}"
         in manuscript
@@ -251,7 +287,7 @@ def test_public_ntqr_citation_is_present():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
     references = REFERENCES.read_text()
     assert "ntqr_0_8_docs" in references
     assert "NTQR 0.8 Documentation" in references
@@ -265,8 +301,8 @@ def test_public_ntqr_citation_is_present():
 
 def test_pdf_style_uses_red_links_tight_margins_and_no_placeholder_doi():
     repo = SCRIPTS.parent
-    preamble = (repo / "manuscript" / "preamble.md").read_text()
-    config = (repo / "manuscript" / "config.yaml").read_text()
+    preamble = (repo / "docs" / "manuscript" / "preamble.md").read_text()
+    config = (repo / "docs" / "manuscript" / "config.yaml").read_text()
     for key in (
         "linkcolor=red",
         "urlcolor=red",
@@ -315,7 +351,7 @@ def test_public_release_metadata_files_match_config():
         "https://github.com/docxology/ntqr_llm"
     )
     # Sidecars must carry the published concept DOI and agree with config.yaml.
-    config_text = (repo / "manuscript" / "config.yaml").read_text()
+    config_text = (repo / "docs" / "manuscript" / "config.yaml").read_text()
     concept_doi = "10.5281/zenodo.20498699"
     assert f'doi: "{concept_doi}"' in config_text
     assert f'doi: "{concept_doi}"' in citation_text
@@ -328,13 +364,13 @@ def test_public_docs_do_not_leak_private_paths_or_repo_slug():
         repo / "README.md",
         repo / "docs" / "README.md",
         repo / "docs" / "VERIFICATION.md",
-        repo / "manuscript" / "config.yaml",
+        repo / "docs" / "manuscript" / "config.yaml",
         repo / "CITATION.cff",
         repo / ".zenodo.json",
         repo / "codemeta.json",
     ]
-    if (repo / "manuscript" / "manuscript.md").exists():
-        public_docs.append(repo / "manuscript" / "manuscript.md")
+    if (repo / "docs" / "manuscript" / "manuscript.md").exists():
+        public_docs.append(repo / "docs" / "manuscript" / "manuscript.md")
     banned = ["/Users/4d", "docxology/projects"]
     for path in public_docs:
         text = path.read_text()
@@ -404,7 +440,7 @@ def test_rendered_validation_sidecar_count_is_current():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
     assert "14/14 sidecars" not in manuscript
     assert "16/16 sidecars" in manuscript
 
@@ -431,7 +467,7 @@ def test_required_context_citations_are_in_rendered_sections():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
     introduction = _section(manuscript, "# Introduction", "# Methods")
     methods = _section(manuscript, "# Methods", "# Results")
     discussion = _section(manuscript, "# Discussion", "---")
@@ -481,7 +517,7 @@ def test_template_crossref_syntax_is_present():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
     figure_labels = re.findall(
         r"!\[.*?\]\([^)]+\.png\)\{#fig:[^}]+}", manuscript, re.S
     )

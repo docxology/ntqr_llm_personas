@@ -10,7 +10,7 @@ probabilities, no labels required.
 `uciadult_label_counts`, `TrioLabelVoteCounts`, `TrioVoteCounts`,
 `ErrorIndependentEvaluation`, `MajorityVotingEvaluation`,
 `SupervisedEvaluation`. `__version__` is `"0.8"`. These are the entry points
-the [`../../../../scripts/ntqr/`](../../../../scripts/ntqr/) orchestrators call —
+the [`../../../scripts/ntqr/`](../../../scripts/ntqr/) orchestrators call —
 **verify a signature here before writing code against it**, don't guess.
 
 ## Module map

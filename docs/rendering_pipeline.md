@@ -8,7 +8,7 @@ hand they would silently drift from the data the moment a model or scenario
 changed. Instead the prose lives in templates with `{{TOKEN}}` placeholders, and
 every token is filled from the run's JSON artifacts: the LLM sweep, the
 deterministic simulations, the scenario bootstrap, and the validation matrix.
-**The prose cannot drift from the data, because the numbers are never typed.**
+The source drift gate compares the tracked Markdown with a fresh render from the current inputs.
 
 ## The path
 
@@ -26,7 +26,7 @@ scripts/manuscript/render.py :: render_all()
         │     substitute every {{TOKEN}};  raise KeyError on unknown token;
         │     raise KeyError on any leftover {{…}} after substitution
         ▼
-manuscript/{manuscript,supplemental,README}.md          (GENERATED)
+docs/manuscript/{manuscript,supplemental,README}.md          (GENERATED)
         │
         ▼
 scripts/z_generate_manuscript_variables.py
@@ -59,15 +59,17 @@ without a re-render, `--check` exits non-zero and names the drifted files.
 `docxology/template` renderer. It uses the same value map as `render.py`, writes
 `output/data/manuscript_variables.json`, emits section files such as
 `00_abstract.md` and `03_results.md`, and copies all 16 embedded figure PNGs and
-their data sidecars into `output/figures/`. The template renderer then supplies
+their data sidecars into `output/figures/`. It declares the ordered section roster and
+writes the figure registry and numeric evidence ledger. The template renderer then supplies
 the cover page and resolves Pandoc-crossref labels for figures, tables,
 equations, and sections.
 
-PDF style is project-local: `manuscript/config.yaml` sets the compact
-`margin=0.58in` geometry used by Pandoc, and `manuscript/preamble.md` pins
+PDF style is project-local: `docs/manuscript/config.yaml` sets the compact
+`margin=0.58in` geometry used by Pandoc, and `docs/manuscript/preamble.md` pins
 cross-reference, citation, and URL hyperlinks to red. These are copied into
 `output/manuscript/` by `z_generate_manuscript_variables.py` before the template
-renderer runs.
+renderer runs. The [reproduction guide](../README.md#reproduce) pins the renderer and
+shows the PDF and HTML build and validation commands.
 
 ## Token kinds
 
@@ -97,7 +99,7 @@ adapts truthfully to any run.
 
 ## Editing prose
 
-Edit `templates/*.md.tmpl`, never `manuscript/*.md` (the latter is overwritten on
+Edit `templates/*.md.tmpl`, never `docs/manuscript/*.md` (the latter is overwritten on
 every render and is guarded by the `<!-- GENERATED FILE -->` banner). Structural
 math (equations, the evaluability proposition) is static and lives in the
 template directly; only *data-derived numbers* must be tokens.

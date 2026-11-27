@@ -72,4 +72,4 @@ ntqr_llm_personas/
 
 - [../AGENTS.md](../AGENTS.md) — project-level technical specification
 - [../README.md](../README.md) — project overview
-- [../manuscript/manuscript.md](../manuscript/manuscript.md) — the generated study
+- [manuscript/manuscript.md](manuscript/manuscript.md) — the generated study

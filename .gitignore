@@ -11,10 +11,6 @@ htmlcov/
 *.egg-info/
 tmp/
 temp/
-output/pdf/_combined_manuscript.*
-output/.pipeline/
-output/logs/
-output/reports/
-output/web/
+/output/
 outputs/**/logs/
 outputs/**/tmp/
