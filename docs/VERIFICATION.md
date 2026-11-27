@@ -1,8 +1,9 @@
 # Verification — ntqr_llm_personas
 
-Routine to run after any change. All commands use `.venv/bin/python` directly
-(the project sets an empty package set in `pyproject.toml`, so `uv run` would try
-to build nothing; the vendored `ntqr` is the only editable install).
+Use the locked Python 3.14 environment and install the vendored library using
+the [repository runbook](../README.md#reproduce). The project and library tests
+run through the project interpreter. The worked example requires the real library
+and the selected model's cached votes.
 
 ## 1. Tests (no network, no Ollama)
 
@@ -53,9 +54,9 @@ back) with:
 .venv/bin/python scripts/validation/statistical_validation_report.py  # offline claim checks
 .venv/bin/python scripts/manuscript/render.py
 .venv/bin/python scripts/z_generate_manuscript_variables.py  # template output tree
-(cd "${TEMPLATE_DIR:-../template}" && \
-  uv run python scripts/03_render_pdf.py --project ntqr_llm_personas)
 ```
+
+After preparation, use the [pinned render and validation commands](../README.md#reproduce).
 
 To restrict to specific models (e.g. only those with cached votes):
 
@@ -80,11 +81,11 @@ print('requested:', r.get('requested_models'))"
 python3 - <<'PY'
 import re
 from pathlib import Path
-for path in [Path("manuscript/manuscript.md"), Path("manuscript/supplemental.md"), Path("manuscript/README.md")]:
+for path in [Path("docs/manuscript/manuscript.md"), Path("docs/manuscript/supplemental.md"), Path("docs/manuscript/README.md")]:
     assert not re.findall(r"\{\{[A-Z0-9_]+\}\}", path.read_text()), path
 print("OK no unresolved manuscript tokens")
 PY
-grep -c '!\[' manuscript/manuscript.md                             # expect 16 (figures embedded)
+grep -c '!\[' docs/manuscript/manuscript.md                             # expect 16 (figures embedded)
 for f in evaluation_pipeline best_model_recovery recovered_vs_true_scatter \
          evaluability_diagnostic disagreement_vs_evaluability \
          recovery_mae_by_model prompt_compliance \
@@ -115,13 +116,13 @@ test -f output/figures/validation_matrix.data.json \
 | Figures embedded | 16 `![]()` in `manuscript.md`; 10 method/LLM + 4 synthetic + 1 bootstrap + 1 validation PNG in `output/figures/`, with parseable data sidecars |
 | Validation matrix | `scripts/validation/statistical_validation_report.py` reports 9/9 checks passed |
 | Models | `summary.json` `requested_models` are pulled in Ollama |
-| Template PDF | `output/pdf/ntqr_llm_personas_combined.pdf` exists after the targeted template render, has no unresolved `{{TOKEN}}` text, uses red hyperlinks, and uses the compact `margin=0.58in` geometry from `manuscript/config.yaml` |
+| Template PDF | `output/pdf/ntqr_llm_personas_combined.pdf` exists after the targeted template render, has no unresolved `{{TOKEN}}` text, uses red hyperlinks, and uses the compact `margin=0.58in` geometry from `docs/manuscript/config.yaml` |
 
 ## Common issues
 
 | Symptom | Fix |
 |---------|-----|
-| `missing summary.json under …` | run the sweep (§4); a fresh checkout has no data |
+| `missing summary.json under …` | check that the tracked `outputs/` files are present in the checkout |
 | `none of the requested models are available` | `ollama pull <model>`; check `curl …/api/tags` |
-| `--check` reports DRIFT | re-run `render.py`; do not hand-edit `manuscript/*.md` |
+| `--check` reports DRIFT | re-run `render.py`; do not hand-edit `docs/manuscript/*.md` |
 | a model runs for minutes per call | large model (e.g. `gemma4:latest`); restrict `--set models=[…]` to cached/fast ones |

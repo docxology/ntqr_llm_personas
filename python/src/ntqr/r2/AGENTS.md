@@ -17,7 +17,7 @@ evaluation is the integer triple `(Q_a, R_a_a, R_b_b)`.
 ## Rules
 
 - `examples.uciadult_label_counts` is the **canonical fixture**. The baseline
-  orchestrators ([`../../../../../scripts/baselines/`](../../../../../scripts/baselines/))
+  orchestrators ([`../../../../scripts/baselines/`](../../../../scripts/baselines/))
   read it directly; the ntqr orchestrators feed it to the evaluators. Don't
   mutate it.
 - Mirror any axiom/evaluation change against [`../r3/`](../r3/AGENTS.md) when the

@@ -39,8 +39,8 @@ Two tempting alternatives are rejected on principle:
 
 1. **Pick the solution closest to the true prevalence.** This peeks at the
    ground truth, so it is not unsupervised. It also fails outright when the two
-   candidate prevalences are symmetric about 0.5 (e.g. 0.46 vs 0.54), where
-   "closest to 0.5" is a coin flip.
+   candidate prevalences are symmetric about 0.5, since both roots are the
+   same distance from that midpoint.
 2. **Pick by internal consistency.** Both solutions are *exactly* consistent —
    that is the whole point — so consistency cannot break the tie.
 
@@ -358,7 +358,7 @@ refresh=true` run needs a live Ollama.
 
 ```bash
 # 1. Project test suite (no network, no Ollama, no TeX):
-.venv/bin/python -m pytest tests/ -q                      # 99 tests
+.venv/bin/python -m pytest tests/ -q                      # 101 tests
 #   or: cd python && ../.venv/bin/python -m pytest -q     # 22 library tests
 
 # 2. Regenerate the multi-LLM sweep from the cache (JSON + figures):

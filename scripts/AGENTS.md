@@ -1,7 +1,6 @@
 # scripts/ — the offline studies, the LLM path, and the number source
 
-`scripts/` is where the study is run; the repository root holds a standalone checkout, so run and
-render here rather than through a sibling template pipeline.
+`scripts/` is where the study is run; run native studies and manuscript preparation from the project root. The [reproduction guide](../README.md#reproduce) pins the external renderer for the publication artifacts.
 
 | Subdirectory | What it holds |
 | --- | --- |

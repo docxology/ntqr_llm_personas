@@ -1,7 +1,5 @@
 # Logic tools to make your AI safer
 
-![NTQR](./img/NTQRpt24.png)
-
 ```console
 ~$: pip install ntqr
 ~$: cd <working_directory_of_choice>
@@ -10,15 +8,9 @@
 ~$: jupyter notebook
 ```
 
-:::{figure-md}
-![Prevalence estimates](./img/threeLLMsBIGBenchMistakeMultistepArithmetic.png)
-
-**The only evaluations possible for three LLMs (Claude, Mistral, ChatGPT) that
-graded a fourth one (PaLM2) doing the multistep-arithmetic test in the
-BIG-Bench-Mistake dataset. Using the axiom for the single binary classifier, we
-can reduce each LLMs possible evaluations as grader of the PaLM2 to the
-circumscribed planes inside the space of all possible evaluations.**
-:::
+The [algebra and geometry notebook](src/ntqr/notebooks/AlgebraAndGeometryOfNTQR.ipynb)
+demonstrates how decision counts constrain the possible evaluations of binary
+classifiers.
 
 Evaluation of noisy decision makers in unsupervised settings is a fundamental
 safety engineering problem. This library contains algorithms that treat this

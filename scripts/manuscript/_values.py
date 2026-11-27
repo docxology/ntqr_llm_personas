@@ -15,6 +15,7 @@ token, which is the determinism guarantee.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -272,7 +273,7 @@ def compute_values(out: Path) -> dict[str, str]:
         v["EXACTNESS_NOTE"] = (
             f" The recovery is *exact* here (recovery MAE {v['REC_MAE']}) "
             "because this particular vote pattern is almost perfectly "
-            "error-independent; §3.5 and the limitations frame exactness as a "
+            "error-independent; the failure-modes section and the limitations frame exactness as a "
             "property of this data, not a general guarantee."
         )
         v["ABSTRACT_RECOVERY"] = (
@@ -304,7 +305,7 @@ def compute_values(out: Path) -> dict[str, str]:
         )
         v["EXACTNESS_NOTE"] = (
             f" At temperature {v['TEMP']} the recovery is close but not exact "
-            f"(recovery MAE {v['REC_MAE']}{within}); §3.5 and the limitations "
+            f"(recovery MAE {v['REC_MAE']}{within}); the failure-modes section and the limitations "
             "frame this as one stochastic draw, not a general guarantee."
         )
         v["ABSTRACT_RECOVERY"] = (
@@ -518,23 +519,8 @@ def compute_values(out: Path) -> dict[str, str]:
             "both so the comparison is visible per run."
         )
 
-    # --- §3.6 figure-4 scorecard sentence (single vs many; how far below floor)
-    n_eval = len(evaluated)
-    eval_word = "single" if n_eval == 1 else _word(n_eval)
-    if ei_mae is not None and floor is not None:
-        if ei_mae == 0:
-            rel = f"far below the {v['FLOOR']} sampling-noise floor"
-        elif ei_mae <= floor:
-            rel = f"within the {v['FLOOR']} sampling-noise floor"
-        else:
-            rel = f"above the {v['FLOOR']} sampling-noise floor"
-    else:
-        rel = "scored against the sampling-noise floor"
-    plural = "model sits" if n_eval == 1 else "models sit"
-    v["FIG4_SENTENCE"] = (
-        f"the {eval_word} evaluable {plural} at recovery MAE {v['REC_MAE']}, "
-        f"{rel}"
-    )
+    # The scorecard and its caption share the same finite-set summary.
+    v["FIG4_SENTENCE"] = _scorecard_sentence(summary)
 
     # --- diagnostic ---
     v["DIAG_MATCHED"] = str(diag_block["diagnostic_matched_outcome"]).lower()
@@ -634,6 +620,10 @@ def compute_values(out: Path) -> dict[str, str]:
     baseline = _load(out / "baseline_t0.7_summary.json")
     if baseline:
         base_parsed, base_total = _parse_totals(baseline)
+        v["BASELINE_PARSED"] = str(base_parsed)
+        v["BASELINE_TOTAL"] = str(base_total)
+        v["CURRENT_PARSED"] = str(current_parsed)
+        v["CURRENT_TOTAL"] = str(current_total)
         v["BASELINE_STRESS_NOTE"] = (
             f"The previous temperature {baseline.get('temperature', 0.7):g} "
             f"prompt contract is retained as a stress-test baseline: it parsed "
@@ -976,6 +966,29 @@ def _recovery_distribution_values(summary: dict) -> dict[str, str]:
     }
 
 
+def _scorecard_sentence(summary: dict) -> str:
+    rows = [
+        row
+        for row in summary["ranking_by_recovery_mae"]
+        if row.get("recovery_mae") is not None
+    ]
+    if not rows:
+        raise ValueError(
+            "The scorecard requires a model with a recorded recovery MAE"
+        )
+    best = min(rows, key=lambda row: row["recovery_mae"])
+    best_name = best["model"]
+    best_error = f3(best["recovery_mae"])
+    if len(rows) == 1:
+        return f"the sole evaluable model, `{best_name}`, has a recovery MAE of {best_error}"
+    maes = [row["recovery_mae"] for row in rows]
+    return (
+        f"recovery MAE across the {len(rows)} evaluable models ranges "
+        f"from {f3(min(maes))} to {f3(max(maes))} (mean {f3(sum(maes) / len(maes))}). "
+        f"`{best_name}` has the lowest recovery MAE ({best_error})"
+    )
+
+
 def _recovery_ranking_table(summary: dict) -> str:
     rows = [
         "| Rank | Model | Recovery MAE | Max term error | Prevalence error | MV MAE | Validation role |",
@@ -1245,91 +1258,69 @@ def _simulation_values(sim_dir: Path) -> dict[str, str]:
 
 
 def _worked_example(out: Path, best_model: str, comp: dict) -> dict[str, str]:
-    """Run the prevalence algebra on the best model's REAL votes.
-
-    Reconstructs the unsupervised evaluator from the on-disk label-vote counts
-    and extracts the exact data-sketch moments, the prevalence quadratic, its
-    discriminant, and the two prevalence solutions -- so the formalism in §2.5
-    is shown operating on real data, not a toy. Every value is computed from the
-    votes, never hand-typed. Guarded: any failure yields ``n/a`` tokens so the
-    render never breaks on an environment without the ntqr library.
-    """
-    keys = [
-        "WE_F_BBB",
-        "WE_TRIO_MOMENT",
-        "WE_DELTA",
-        "WE_PAIR_01",
-        "WE_PAIR_02",
-        "WE_PAIR_12",
-        "WE_PROD_PAIRS",
-        "WE_DISCRIMINANT",
-        "WE_HALF_SQRT",
-        "WE_ROOT_LO",
-        "WE_ROOT_HI",
-        "WE_SELECTED_PREV",
-        "WE_TRUE_PREV",
-        "WE_PREV_ERR",
-    ]
-    blank = {k: "n/a" for k in keys}
+    """Recompute the required positive-discriminant example from recorded votes."""
     try:
         from ntqr.r2.datasketches import TrioLabelVoteCounts
         from ntqr.r2.evaluators import ErrorIndependentEvaluation
+    except ImportError as exc:
+        raise RuntimeError(
+            "The worked example requires the vendored ntqr library. "
+            "Install it with 'uv pip install --python .venv/bin/python -e python'."
+        ) from exc
 
-        raw = _load(_model_dir(out, best_model) / "label_vote_counts.json")
-        if not raw:
-            return blank
-        # JSON serializes the tuple vote-patterns as "a,a,b" strings; the ntqr
-        # data class wants tuples, so convert back on read.
-        lc = {
-            truth: {tuple(k.split(",")): n for k, n in pats.items()}
-            for truth, pats in raw.items()
+    path = _model_dir(out, best_model) / "label_vote_counts.json"
+    raw = _load(path)
+    if not raw:
+        raise FileNotFoundError(
+            f"Missing or empty vote counts for the worked example: {path}"
+        )
+    # JSON serializes tuple vote-patterns as comma-separated strings.
+    counts = {
+        truth: {
+            tuple(pattern.split(",")): count
+            for pattern, count in patterns.items()
         }
-        tvc = TrioLabelVoteCounts(lc).to_TrioVoteCounts()
-        freqs = tvc.to_frequencies_exact()
-        f_bbb = float(freqs[("b", "b", "b")])
-        m = float(tvc.trio_frequency_moment())
-        pm = {
-            p: float(val)
-            for p, val in tvc.label_pairs_frequency_moments("b").items()
-        }
-        prod = pm[(0, 1)] * pm[(0, 2)] * pm[(1, 2)]
-        ei = ErrorIndependentEvaluation(tvc)
-        coeffs = ei.alpha_prevalence_quadratic_terms()
-        a_coeff, c_coeff = float(coeffs[2]), float(coeffs[0])
-        disc = 1 - 4 * c_coeff / a_coeff if a_coeff else float("nan")
-        half_sqrt = (disc**0.5) / 2 if disc >= 0 else float("nan")
-        roots = sorted(float(r) for r in ei.alpha_prevalence_estimates())
-        sel = comp.get("recovered_prevalence_a")
-        true_p = comp.get("true_prevalence_a")
-        return {
-            "WE_F_BBB": f4(f_bbb),
-            "WE_TRIO_MOMENT": f4(m),
-            "WE_DELTA": f4(f_bbb - m),
-            "WE_PAIR_01": f4(pm[(0, 1)]),
-            "WE_PAIR_02": f4(pm[(0, 2)]),
-            "WE_PAIR_12": f4(pm[(1, 2)]),
-            "WE_PROD_PAIRS": f"{prod:.2e}",
-            "WE_DISCRIMINANT": f4(disc),
-            "WE_HALF_SQRT": f4(half_sqrt),
-            "WE_ROOT_LO": f4(roots[0]),
-            "WE_ROOT_HI": f4(roots[-1]),
-            "WE_SELECTED_PREV": f4(sel) if sel is not None else "n/a",
-            "WE_TRUE_PREV": f4(true_p) if true_p is not None else "n/a",
-            "WE_PREV_ERR": (
-                f4(abs(sel - true_p))
-                if sel is not None and true_p is not None
-                else "n/a"
-            ),
-        }
-    except (
-        KeyError,
-        ValueError,
-        TypeError,
-        ZeroDivisionError,
-        ImportError,
-        OSError,
-    ):
-        return blank
+        for truth, patterns in raw.items()
+    }
+    votes = TrioLabelVoteCounts(counts).to_TrioVoteCounts()
+    f_bbb = float(votes.to_frequencies_exact()[("b", "b", "b")])
+    moment = float(votes.trio_frequency_moment())
+    pair = {
+        key: float(value)
+        for key, value in votes.label_pairs_frequency_moments("b").items()
+    }
+    product = pair[(0, 1)] * pair[(0, 2)] * pair[(1, 2)]
+    evaluator = ErrorIndependentEvaluation(votes)
+    terms = evaluator.alpha_prevalence_quadratic_terms()
+    constant, quadratic = terms[0], terms[2]
+    discriminant = (
+        1 - 4 * float(constant) / float(quadratic) if quadratic else math.nan
+    )
+    if not math.isfinite(discriminant) or discriminant <= 0:
+        raise ValueError(
+            f"The worked example requires a positive discriminant: {path}"
+        )
+    lower, upper = sorted(
+        float(root) for root in evaluator.alpha_prevalence_estimates()
+    )
+    selected = float(comp["recovered_prevalence_a"])
+    truth = float(comp["true_prevalence_a"])
+    return {
+        "WE_F_BBB": f4(f_bbb),
+        "WE_TRIO_MOMENT": f4(moment),
+        "WE_DELTA": f4(f_bbb - moment),
+        "WE_PAIR_01": f4(pair[(0, 1)]),
+        "WE_PAIR_02": f4(pair[(0, 2)]),
+        "WE_PAIR_12": f4(pair[(1, 2)]),
+        "WE_PROD_PAIRS": f"{product:.2e}",
+        "WE_DISCRIMINANT": f4(discriminant),
+        "WE_HALF_SQRT": f4(math.sqrt(discriminant) / 2),
+        "WE_ROOT_LO": f4(lower),
+        "WE_ROOT_HI": f4(upper),
+        "WE_SELECTED_PREV": f4(selected),
+        "WE_TRUE_PREV": f4(truth),
+        "WE_PREV_ERR": f4(abs(selected - truth)),
+    }
 
 
 def _s3_recovery_table(comp: dict) -> str:
