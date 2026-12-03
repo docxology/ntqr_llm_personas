@@ -41,7 +41,7 @@ ntqr_llm_personas/
 ├── outputs/llm/.../               # summary.json, per-model JSON, 10 method/LLM figures
 ├── outputs/sim/.../               # synthetic-study + bootstrap summaries + figures
 ├── outputs/validation/.../        # validation-matrix summary, sidecar, PNG
-├── manuscript/                    # GENERATED manuscript.md / supplemental.md / README.md
+├── docs/manuscript/               # GENERATED manuscript.md / supplemental.md / README.md
 ├── tests/                         # test_{llm_analysis,recovery,simulation,bootstrap,validation_report,manuscript_render}.py
 └── docs/                          # this directory
 ```
