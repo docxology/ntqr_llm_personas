@@ -2,8 +2,9 @@
 
 Technical specification for the algebraic-evaluation study that recovers
 LLM-persona accuracies from unlabeled votes. The project is a standalone
-checkout, so run and render it with the commands below rather than through the
-sibling template pipeline.
+checkout. Run the experiment and prepare the manuscript with the native
+commands below. Follow the [pinned Template runbook](README.md#reproduce) to
+render and validate the combined PDF and HTML.
 
 ## Purpose
 
@@ -38,7 +39,7 @@ ntqr_llm_personas/
 ├── outputs/llm/.../               # generated data (summary.json, per-model JSON) + figures
 ├── outputs/sim/.../               # synthetic-study + bootstrap summaries, sidecars, figures
 ├── outputs/validation/.../        # validation matrix summary, sidecar, PNG
-├── manuscript/                    # GENERATED manuscript.md / supplemental.md / README.md
+├── docs/manuscript/               # GENERATED manuscript.md / supplemental.md / README.md
 └── tests/                         # test_{llm_analysis,recovery,simulation,bootstrap,validation_report,manuscript_render}.py
 ```
 

@@ -112,7 +112,7 @@ Since this repository will contain code that carries out purely algebraic
 evaluation of binary classifiers, it cannot be the case that the only way we can
 evaluate intelligent agents is via the use of ever more intelligent ones.
 
-<p> <figure> <img src="img/OnlyIntelligentEvaluation.png" alt="The
+<p> <figure> <img src="https://raw.githubusercontent.com/andrescorrada/IntroductionToAlgebraicEvaluation/82cbca88556d517a61998545fcc3d223657467cf/img/OnlyIntelligentEvaluation.png" alt="The
 master/disciple evaluation paradigm." height="400"> <figcaption> Figure Caption:
 <b>The fallacy of "only intelligent evaluation"</b> </figcaption> </figure> </p>
 
@@ -129,15 +129,14 @@ build ever smarter agents that could very well turn malicious or otherwise
 threaten us. Algebraic evaluation is the way out of this trap we have made for
 ourselves.
 
-<p> <figure> <img src="img/AlgebraicEvaluation.png" alt="The self-evaluation
+<p> <figure> <img src="https://raw.githubusercontent.com/andrescorrada/IntroductionToAlgebraicEvaluation/82cbca88556d517a61998545fcc3d223657467cf/img/AlgebraicEvaluation.png" alt="The self-evaluation
 paradigm." height="400"> <figcaption> Figure Caption: <b>Bypassing the
 principal/agent relationship of evaluation to make us safer.</b> </figcaption>
 </figure> </p>
 
 These essays are vendored from the upstream
 [`andrescorrada/IntroductionToAlgebraicEvaluation`](https://github.com/andrescorrada/IntroductionToAlgebraicEvaluation)
-repository; the `img/...` figures referenced inside them live there, not in this
-checkout.
+repository. The figures link to their original files at an upstream commit.
 
 ## Guide to the repository
 

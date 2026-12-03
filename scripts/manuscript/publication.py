@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 _IMAGE = re.compile(
-    r"^!\[(?P<caption>.+)\]\((?:\.\./){1,2}output/figures/(?P<name>[^)]+\.png)\)"
+    r"^!\[(?P<caption>.+)\]\(\.\./\.\./(?P<path>outputs/[^)]+\.png)\)"
     r"\{#(?P<label>fig:[\w-]+)",
     re.M,
 )
@@ -26,12 +26,13 @@ def write_registries(
     """Write registry entries backed by the copied figures and computed tokens."""
     output = root / "output"
     source_figures = {
-        image.name: (image, sidecar) for image, sidecar in figures
+        image.relative_to(root).as_posix(): (image, sidecar)
+        for image, sidecar in figures
     }
     entries = []
     for match in _IMAGE.finditer(manuscript):
-        name, caption = match["name"], match["caption"]
-        image, sidecar = source_figures[name]
+        caption = match["caption"]
+        image, sidecar = source_figures[match["path"]]
         metadata = {
             "alt_text": re.sub(r"[*`]", "", caption),
             "source": image.relative_to(root).as_posix(),
@@ -41,12 +42,12 @@ def write_registries(
         entries.append(
             {
                 "label": match["label"],
-                "filename": name,
+                "filename": image.name,
                 "caption": caption,
                 "metadata": metadata,
             }
         )
-    if {row["filename"] for row in entries} != source_figures.keys():
+    if {row["metadata"]["source"] for row in entries} != source_figures.keys():
         raise ValueError(
             "The registry must cover the manuscript's complete figure inventory"
         )

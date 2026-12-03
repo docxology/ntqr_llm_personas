@@ -240,7 +240,10 @@ TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
 
 def _template_path_text(text: str) -> str:
-    return text.replace("../../output/figures/", "../figures/")
+    for image, _ in FIGURES:
+        source_link = f"(../../{image.relative_to(ROOT).as_posix()})"
+        text = text.replace(source_link, f"(../figures/{image.name})")
+    return text
 
 
 def _split_main(text: str) -> dict[str, str]:
