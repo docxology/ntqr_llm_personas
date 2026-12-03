@@ -5,8 +5,8 @@ from the JSON-derived values and fails loudly on unknown or leftover tokens, and
 the on-disk manuscript matches a fresh render of the current data. Runs under
 pytest *and* standalone:
 
-    pytest scripts/tests/test_manuscript_render.py
-    python scripts/tests/test_manuscript_render.py
+    pytest tests/test_manuscript_render.py
+    python tests/test_manuscript_render.py
 """
 
 from __future__ import annotations
@@ -19,10 +19,12 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
+sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "manuscript"))
 
 import _values  # noqa: E402
 import render  # noqa: E402
+from z_generate_manuscript_variables import FIGURES  # noqa: E402
 
 OUT = SCRIPTS.parent / "outputs" / "llm" / "multi_llm_personas_evaluation"
 REFERENCES = SCRIPTS.parent / "docs" / "manuscript" / "references.bib"
@@ -193,35 +195,17 @@ def test_rendered_manuscript_figure_inventory_has_sidecars():
     repo = SCRIPTS.parent
     manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
     links = re.findall(r"!\[.*?\]\(([^)]+\.png)\)", manuscript, re.S)
-    expected_sidecars = {
-        "../../output/figures/evaluation_pipeline.png": "../../output/figures/evaluation_pipeline.data.json",
-        "../../output/figures/disagreement_vs_evaluability.png": "../../output/figures/disagreement_vs_evaluability.data.json",
-        "../../output/figures/best_model_recovery.png": "../../output/figures/best_model_recovery.data.json",
-        "../../output/figures/recovered_vs_true_scatter.png": "../../output/figures/recovered_vs_true_scatter.data.json",
-        "../../output/figures/validation_accuracy_heatmap.png": "../../output/figures/validation_accuracy_heatmap.data.json",
-        "../../output/figures/evaluability_diagnostic.png": "../../output/figures/evaluability_diagnostic.data.json",
-        "../../output/figures/prompt_compliance.png": "../../output/figures/prompt_compliance.data.json",
-        "../../output/figures/temperature_schema_comparison.png": "../../output/figures/temperature_schema_comparison.data.json",
-        "../../output/figures/scenario_hardness.png": "../../output/figures/scenario_hardness.data.json",
-        "../../output/figures/recovery_mae_by_model.png": "../../output/figures/recovery_mae_by_model.data.json",
-        "../../output/figures/synthetic_convergence.png": "../../output/figures/synthetic_convergence.data.json",
-        "../../output/figures/synthetic_alarm.png": "../../output/figures/synthetic_alarm.data.json",
-        "../../output/figures/bootstrap_recovery_mae.png": "../../output/figures/bootstrap_recovery_mae.data.json",
-        "../../output/figures/synthetic_tiebreak.png": "../../output/figures/synthetic_tiebreak.data.json",
-        "../../output/figures/synthetic_mv_vs_ei.png": "../../output/figures/synthetic_mv_vs_ei.data.json",
-        "../../output/figures/validation_matrix.png": "../../output/figures/validation_matrix.data.json",
-    }
+    expected_sidecars = {image: sidecar for image, sidecar in FIGURES}
     assert len(links) == 16
-    assert set(links) == set(expected_sidecars)
-    if not (repo / "output" / "figures").exists():
-        print("[SKIP] template figure hydration has not been run")
-        return
-    for image, sidecar in expected_sidecars.items():
-        image_path = (repo / "docs" / "manuscript" / image).resolve()
-        sidecar_path = (repo / "docs" / "manuscript" / sidecar).resolve()
-        assert image_path.exists(), image
-        assert sidecar_path.exists(), sidecar
-        doc = json.loads(sidecar_path.read_text())
+    source_images = [
+        (repo / "docs" / "manuscript" / link).resolve() for link in links
+    ]
+    assert set(source_images) == expected_sidecars.keys()
+    for image in source_images:
+        assert image.is_file(), image
+        sidecar = expected_sidecars[image]
+        assert sidecar is not None and sidecar.is_file(), sidecar
+        doc = json.loads(sidecar.read_text())
         assert isinstance(doc.get("result", doc), dict), sidecar
 
 
@@ -558,26 +542,25 @@ def test_template_hydration_outputs_are_valid():
     assert expected <= files
     values = json.loads(data_file.read_text())
     assert values["Q"]
+    published_links = []
     for md in out_dir.glob("*.md"):
         text = md.read_text()
         assert not render._TOKEN.findall(text), md.name
+        published_links.extend(
+            re.findall(r"!\[.*?\]\(([^)]+\.png)\)", text, re.S)
+        )
+    assert sorted(published_links) == sorted(
+        f"../figures/{image.name}" for image, _ in FIGURES
+    )
+    for image, sidecar in FIGURES:
+        rendered_image = out_dir.parent / "figures" / image.name
+        assert rendered_image.read_bytes() == image.read_bytes()
+        assert sidecar is not None
+        rendered_sidecar = rendered_image.with_suffix(".data.json")
+        assert rendered_sidecar.read_bytes() == sidecar.read_bytes()
     assert (out_dir / "preamble.md").exists()
     assert (out_dir / "references.bib").exists()
 
 
-def _run_standalone() -> int:
-    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
-    passed = 0
-    for t in tests:
-        try:
-            t()
-            print(f"  [PASS] {t.__name__}")
-            passed += 1
-        except AssertionError as exc:
-            print(f"  [FAIL] {t.__name__}: {exc}")
-    print(f"\n{passed} passed, {len(tests) - passed} failed")
-    return 0 if passed == len(tests) else 1
-
-
 if __name__ == "__main__":
-    raise SystemExit(_run_standalone())
+    raise SystemExit(pytest.main([__file__, *sys.argv[1:]]))

@@ -60,7 +60,10 @@ without a re-render, `--check` exits non-zero and names the drifted files.
 `output/data/manuscript_variables.json`, emits section files such as
 `00_abstract.md` and `03_results.md`, and copies all 16 embedded figure PNGs and
 their data sidecars into `output/figures/`. It declares the ordered section roster and
-writes the figure registry and numeric evidence ledger. The template renderer then supplies
+writes the figure registry and numeric evidence ledger. The manuscript links to
+tracked figures under `outputs/` for reading on GitHub. Preparation rewrites the
+links in generated sections to `../figures/`, where it copies the same PNGs.
+The template renderer then supplies
 the cover page and resolves Pandoc-crossref labels for figures, tables,
 equations, and sections.
 
