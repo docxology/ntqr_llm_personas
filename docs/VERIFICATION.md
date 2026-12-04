@@ -1,6 +1,6 @@
 # Verification — ntqr_llm_personas
 
-Use the locked Python 3.14 environment and install the vendored library using
+Use the locked CPython 3.15.2 environment and install the vendored library using
 the [repository runbook](../README.md#reproduce). The project and library tests
 run through the project interpreter. The worked example requires the real library
 and the selected model's cached votes.
