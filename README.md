@@ -87,11 +87,11 @@ checks:
 
 ## Reproduce
 
-The locked Python 3.14 environment and the vendored library are prerequisites for the
-worked example and the manuscript drift check.
+The locked CPython 3.15.2 environment and the vendored library are prerequisites
+for the worked example and the manuscript drift check.
 
 ```bash
-uv sync --frozen --python 3.14 --extra dev
+uv sync --frozen --python 3.15.2 --extra dev
 uv pip install --python .venv/bin/python -e python
 .venv/bin/python scripts/manuscript/render.py --check
 .venv/bin/python scripts/z_generate_manuscript_variables.py
