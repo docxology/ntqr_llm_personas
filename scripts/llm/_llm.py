@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import urllib.error
 import urllib.request
 
@@ -180,14 +179,51 @@ class LLMClient:
 
 
 def _extract_json(text: str) -> dict:
-    """Pull the first JSON object out of a model response."""
+    """Pull the first complete JSON object out of a model response.
+
+    Scans balanced braces while respecting JSON string escapes so adjacent
+    objects or trailing prose containing braces cannot merge into one greedy
+    match. Returns the first parseable object; raises ValueError when no JSON
+    object is present.
+    """
     text = text.strip()
     try:
-        return json.loads(text)
+        candidate = json.loads(text)
+        if isinstance(candidate, dict):
+            return candidate
     except json.JSONDecodeError:
         pass
-    # Strip code fences / surrounding prose: grab the outermost {...}.
-    match = re.search(r"\{.*\}", text, re.DOTALL)
-    if match:
-        return json.loads(match.group(0))
+    start = text.find("{")
+    while start != -1:
+        depth = 0
+        in_string = False
+        escaped = False
+        end = None
+        for index in range(start, len(text)):
+            char = text[index]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == '"':
+                    in_string = False
+                continue
+            if char == '"':
+                in_string = True
+            elif char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth == 0:
+                    end = index + 1
+                    break
+        if end is not None:
+            try:
+                candidate = json.loads(text[start:end])
+            except json.JSONDecodeError:
+                candidate = None
+            if isinstance(candidate, dict):
+                return candidate
+        start = text.find("{", start + 1)
     raise ValueError(f"no JSON object found in model response: {text!r}")

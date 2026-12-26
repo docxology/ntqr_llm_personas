@@ -9,6 +9,7 @@ here.
 
 | Document | Purpose |
 |----------|---------|
+| [api/README.md](api/README.md) | public module and CLI entry-point index (with [AGENTS.md](api/AGENTS.md) maintenance notes) |
 | [architecture.md](architecture.md) | system layers and the full data flow (personas → Ollama → votes → `ntqr` → simulation/bootstrap/validation artifacts → render) |
 | [rendering_pipeline.md](rendering_pipeline.md) | the `{{TOKEN}}`-injection pipeline; how validated numbers reach the prose; the `--check` drift gate |
 | [manuscript_guide.md](manuscript_guide.md) | how to author/extend the manuscript (edit `.tmpl`, add tokens to `_values.py`) |

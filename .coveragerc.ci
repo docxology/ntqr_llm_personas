@@ -1,0 +1,16 @@
+[run]
+source = scripts/llm
+branch = True
+omit =
+    scripts/llm/_llm.py
+    scripts/llm/multi_llm_personas_evaluation.py
+    scripts/llm/trader_personas_evaluation.py
+
+[report]
+fail_under = 90
+show_missing = true
+precision = 2
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
