@@ -1,4 +1,4 @@
-# Verification — compliance-ntqr_llm_personas
+# Verification — ntqr_llm_personas
 
 Run these checks from a clean checkout:
 

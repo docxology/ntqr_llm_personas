@@ -1,4 +1,4 @@
-# API index — compliance-ntqr_llm_personas
+# API index — ntqr_llm_personas
 
 Generated-by-hand starting point; refine with the repository's real public API.
 

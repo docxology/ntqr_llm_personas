@@ -1,4 +1,4 @@
-# Documentation index — compliance-ntqr_llm_personas
+# Documentation index — ntqr_llm_personas
 
 | Document | Purpose |
 | --- | --- |
