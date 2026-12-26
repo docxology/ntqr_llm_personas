@@ -303,8 +303,8 @@ def test_pdf_style_uses_red_links_tight_margins_and_no_placeholder_doi():
     assert 'version_doi: "10.5281/zenodo.20498700"' in config
     assert 'doi: ""' not in config
     assert "zenodo.1000001" not in config  # no dry-run placeholder DOI
-    assert 'github_repository: "docxology/ntqr_llm"' in config
-    assert 'repository_url: "https://github.com/docxology/ntqr_llm"' in config
+    assert 'github_repository: "docxology/ntqr_llm_personas"' in config
+    assert 'repository_url: "https://github.com/docxology/ntqr_llm_personas"' in config
     assert "TBD" not in config
 
 
@@ -325,14 +325,14 @@ def test_public_release_metadata_files_match_config():
     zenodo_json = json.loads(zenodo.read_text())
     codemeta_json = json.loads(codemeta.read_text())
     assert "Recovering LLM-Persona Accuracies" in citation_text
-    assert "version: 1.0.0" in citation_text
-    assert "https://github.com/docxology/ntqr_llm" in citation_text
+    assert 'version: "1.0.0"' in citation_text
+    assert "https://github.com/docxology/ntqr_llm_personas" in citation_text
     assert "docxology/projects" not in citation_text
     assert zenodo_json["version"] == "1.0.0"
     assert zenodo_json["license"] == "Apache-2.0"
     assert codemeta_json["version"] == "1.0.0"
     assert codemeta_json["codeRepository"] == (
-        "https://github.com/docxology/ntqr_llm"
+        "https://github.com/docxology/ntqr_llm_personas"
     )
     # Sidecars must carry the published concept DOI and agree with config.yaml.
     config_text = (repo / "docs" / "manuscript" / "config.yaml").read_text()

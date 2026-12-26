@@ -29,8 +29,8 @@ publication:
   volume: "1"
   pages: "1-N"
   year: "2026"
-  github_repository: "docxology/ntqr_llm"
-  repository_url: "https://github.com/docxology/ntqr_llm"
+  github_repository: "docxology/ntqr_llm_personas"
+  repository_url: "https://github.com/docxology/ntqr_llm_personas"
 
 keywords:
   - "algebraic evaluation"

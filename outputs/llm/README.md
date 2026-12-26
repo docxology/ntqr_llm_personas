@@ -40,7 +40,7 @@ evaluable ones — evaluability is gated by a per-judge condition (a constant
 classifier in the trio), not by ensemble disagreement. The label-free
 `evaluability_diagnostic` predicts which models the algebra can solve with no
 answer key (`diagnostic_matched_outcome`). Full write-up in
-[`../../manuscript/`](../../manuscript/).
+[`../../docs/manuscript/`](../../docs/manuscript/README.md).
 
 ## Reading comparison.json
 

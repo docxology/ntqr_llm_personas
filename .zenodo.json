@@ -21,7 +21,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/docxology/ntqr_llm",
+      "identifier": "https://github.com/docxology/ntqr_llm_personas",
       "relation": "isSupplementTo",
       "scheme": "url",
       "resource_type": "software"

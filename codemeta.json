@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "identifier": "https://doi.org/10.5281/zenodo.20498699",
   "license": "https://spdx.org/licenses/Apache-2.0",
-  "codeRepository": "https://github.com/docxology/ntqr_llm",
+  "codeRepository": "https://github.com/docxology/ntqr_llm_personas",
   "dateModified": "2026-06-01",
   "keywords": [
     "algebraic evaluation",
