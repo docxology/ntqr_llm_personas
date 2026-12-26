@@ -74,3 +74,11 @@ testing:
   max_project_test_failures: 0
 
 manuscript_dir: docs/manuscript
+
+files:
+  - "00_abstract.md"
+  - "01_introduction.md"
+  - "02_methods.md"
+  - "03_results.md"
+  - "04_discussion.md"
+  - "99_references.md"
