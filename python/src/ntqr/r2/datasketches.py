@@ -734,7 +734,7 @@ class ObservedVoteCounts:
         """All the label pair frequency moments."""
         return {
             pair: self.pair_frequency_moment(pair, label)
-            for pair in trio_pairs
+            for pair in itertools.combinations(range(self.ensemble_size), 2)
         }
 
     def trio_frequency_moment(self) -> sympy.Rational:
