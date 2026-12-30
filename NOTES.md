@@ -81,7 +81,7 @@ workspace `projects/working/`, scaffolded from the canonical meta-template
   what is observed, what is recovered without labels, and what is checked with
   authored truth or simulations.
 - No background sweep is expected for this pass; regenerate with the foreground
-  commands in `docs/VERIFICATION.md` and do not use `refresh=true` unless a new
+  commands in `docs/verification.md` and do not use `refresh=true` unless a new
   stochastic replicate is intentionally desired.
 
 ## Round 8 (2026-05-30): template render + prompt v2

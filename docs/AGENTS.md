@@ -17,7 +17,7 @@ produces it.
 | `rendering_pipeline.md` | the `{{TOKEN}}`-injection pipeline and the `--check` drift gate |
 | `manuscript_guide.md` | how to author/extend the manuscript |
 | `testing_philosophy.md` | zero-mock + no-fabricated-data |
-| `VERIFICATION.md` | post-change verification routine |
+| `verification.md` | post-change verification routine |
 | `essays/` | conceptual background on algebraic evaluation |
 
 ## Project structure
@@ -66,7 +66,7 @@ ntqr_llm_personas/
 3. `rendering_pipeline.md` — how validated numbers reach the prose
 4. `manuscript_guide.md` — authoring conventions
 5. `testing_philosophy.md` — test requirements before writing code
-6. `VERIFICATION.md` — run after every change
+6. `verification.md` — run after every change
 
 ## See also
 

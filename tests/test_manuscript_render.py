@@ -193,7 +193,9 @@ def test_rendered_manuscript_figure_inventory_has_sidecars():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[
+        repo / "docs" / "manuscript" / "manuscript.md"
+    ]
     links = re.findall(r"!\[.*?\]\(([^)]+\.png)\)", manuscript, re.S)
     expected_sidecars = {image: sidecar for image, sidecar in FIGURES}
     assert len(links) == 16
@@ -245,7 +247,9 @@ def test_manuscript_has_reader_map_and_validation_matrix():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[
+        repo / "docs" / "manuscript" / "manuscript.md"
+    ]
     assert (
         "## Reader map: what is observed, recovered, and checked {#sec:reader-map}"
         in manuscript
@@ -271,7 +275,9 @@ def test_public_ntqr_citation_is_present():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[
+        repo / "docs" / "manuscript" / "manuscript.md"
+    ]
     references = REFERENCES.read_text()
     assert "ntqr_0_8_docs" in references
     assert "NTQR 0.8 Documentation" in references
@@ -304,7 +310,10 @@ def test_pdf_style_uses_red_links_tight_margins_and_no_placeholder_doi():
     assert 'doi: ""' not in config
     assert "zenodo.1000001" not in config  # no dry-run placeholder DOI
     assert 'github_repository: "docxology/ntqr_llm_personas"' in config
-    assert 'repository_url: "https://github.com/docxology/ntqr_llm_personas"' in config
+    assert (
+        'repository_url: "https://github.com/docxology/ntqr_llm_personas"'
+        in config
+    )
     assert "TBD" not in config
 
 
@@ -347,7 +356,7 @@ def test_public_docs_do_not_leak_private_paths_or_repo_slug():
     public_docs = [
         repo / "README.md",
         repo / "docs" / "README.md",
-        repo / "docs" / "VERIFICATION.md",
+        repo / "docs" / "verification.md",
         repo / "docs" / "manuscript" / "config.yaml",
         repo / "CITATION.cff",
         repo / ".zenodo.json",
@@ -424,7 +433,9 @@ def test_rendered_validation_sidecar_count_is_current():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[
+        repo / "docs" / "manuscript" / "manuscript.md"
+    ]
     assert "14/14 sidecars" not in manuscript
     assert "16/16 sidecars" in manuscript
 
@@ -451,7 +462,9 @@ def test_required_context_citations_are_in_rendered_sections():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[
+        repo / "docs" / "manuscript" / "manuscript.md"
+    ]
     introduction = _section(manuscript, "# Introduction", "# Methods")
     methods = _section(manuscript, "# Methods", "# Results")
     discussion = _section(manuscript, "# Discussion", "---")
@@ -501,7 +514,9 @@ def test_template_crossref_syntax_is_present():
         print("[SKIP] no summary.json — run the sweep first")
         return
     repo = SCRIPTS.parent
-    manuscript = render.render_all()[repo / "docs" / "manuscript" / "manuscript.md"]
+    manuscript = render.render_all()[
+        repo / "docs" / "manuscript" / "manuscript.md"
+    ]
     figure_labels = re.findall(
         r"!\[.*?\]\([^)]+\.png\)\{#fig:[^}]+}", manuscript, re.S
     )

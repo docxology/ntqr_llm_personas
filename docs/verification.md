@@ -1,20 +1,136 @@
 # Verification — ntqr_llm_personas
 
-Run these checks from a clean checkout:
+Use the locked CPython 3.15.2 environment and install the vendored library using
+the [repository runbook](../README.md#reproduce). The project and library tests
+run through the project interpreter. The worked example requires the real library
+and the selected model's cached votes.
+
+## 1. Tests (no network, no Ollama)
 
 ```bash
-python -m pytest -q
+.venv/bin/python -m pytest tests/ -q          # project: render + analysis
+.venv/bin/python -m pytest python/ -q         # vendored ntqr library
 ```
 
-| Surface | Verified by |
-| --- | --- |
-| Tests | `python -m pytest -q` |
-| Manuscript sources | files listed in `docs/manuscript/config.yaml` exist, are non-empty, and contain no unresolved placeholders |
-| Documentation | `docs/` pages and local links resolve |
-| Versioning | version `1.0.0` is consistent across metadata files |
+Expected: `tests/` all pass (`test_llm_analysis.py`, `test_recovery.py`,
+`test_simulation.py`, `test_bootstrap.py`, `test_validation_report.py`,
+`test_manuscript_render.py`, `test_documentation_links.py`), and `python/` all pass. The shared scoring core
+(`_recovery.py`), the LLM numeric core (`_analysis.py`), the synthetic harness,
+the scenario bootstrap, the offline validation report, and the renderer are all
+tested with no I/O to models.
 
-## Expected results
+## 2. Lint / format
 
-Tests pass and the repository satisfies the required checks of
-`docs/repository-standard.md`. Record exact command output when changing
-results, figures, or manuscript claims.
+```bash
+.venv/bin/ruff check scripts tests            # All checks passed!
+.venv/bin/black --check -l 79 scripts tests   # all files already formatted
+```
+
+## 3. Render gate (the determinism check)
+
+```bash
+.venv/bin/python scripts/manuscript/render.py --check
+```
+
+Expected: `OK — 3 manuscript files match the data.` A non-zero exit means the
+on-disk manuscript drifted from a fresh render — re-run `render.py` (and edit the
+`.tmpl`, never the `.md`). This is the single most important gate: it proves
+every number in the prose still equals the data.
+
+## 4. Data regeneration (needs a running Ollama)
+
+```bash
+# resumes from prompt-versioned cache.json; writes summary.json + 10 method/LLM figures
+.venv/bin/python scripts/llm/multi_llm_personas_evaluation.py --set temperature=0.1 --set timeout=45
+```
+
+The synthetic-validation study (§3.7–3.9) and the scenario bootstrap (§3.1) are
+deterministic and need **no network**; regenerate them (and the figures they
+back) with:
+
+```bash
+.venv/bin/python scripts/sim/synthetic_recovery_study.py   # convergence/alarm/tie-break/robustness
+.venv/bin/python scripts/sim/bootstrap_recovery_ci.py      # CI on the real recovery MAE
+.venv/bin/python scripts/validation/statistical_validation_report.py  # offline claim checks
+.venv/bin/python scripts/manuscript/render.py
+.venv/bin/python scripts/z_generate_manuscript_variables.py  # template output tree
+```
+
+After preparation, use the [pinned render and validation commands](../README.md#reproduce).
+
+To restrict to specific models (e.g. only those with cached votes):
+
+```bash
+.venv/bin/python scripts/llm/multi_llm_personas_evaluation.py \
+  --set models='["granite4.1:3b","mistral:latest","gemma2:2b","gemma3:4b"]'
+```
+
+Confirm the models are present and used:
+
+```bash
+curl -s http://localhost:11434/api/tags | python3 -c "import json,sys; \
+print([m['name'] for m in json.load(sys.stdin)['models']])"
+python3 -c "import json; r=json.load(open( \
+'outputs/llm/multi_llm_personas_evaluation/summary.json')).get('result',{}); \
+print('requested:', r.get('requested_models'))"
+```
+
+## 5. Manuscript sanity checks
+
+```bash
+python3 - <<'PY'
+import re
+from pathlib import Path
+for path in [Path("docs/manuscript/manuscript.md"), Path("docs/manuscript/supplemental.md"), Path("docs/manuscript/README.md")]:
+    assert not re.findall(r"\{\{[A-Z0-9_]+\}\}", path.read_text()), path
+print("OK no unresolved manuscript tokens")
+PY
+grep -c '!\[' docs/manuscript/manuscript.md                             # expect 16 (figures embedded)
+for f in evaluation_pipeline best_model_recovery recovered_vs_true_scatter \
+         evaluability_diagnostic disagreement_vs_evaluability \
+         recovery_mae_by_model prompt_compliance \
+         temperature_schema_comparison scenario_hardness; do
+  test -f output/figures/$f.png && echo "OK $f" || echo "MISSING $f"
+done
+for f in synthetic_convergence synthetic_alarm synthetic_tiebreak synthetic_mv_vs_ei; do
+  test -f output/figures/$f.png && echo "OK $f" || echo "MISSING $f"
+done
+test -f output/figures/bootstrap_recovery_mae.png \
+  && echo "OK bootstrap" || echo "MISSING bootstrap"
+test -f output/figures/bootstrap_recovery_mae.data.json \
+  && echo "OK bootstrap sidecar" || echo "MISSING bootstrap sidecar"
+test -f output/figures/validation_matrix.png \
+  && echo "OK validation matrix" || echo "MISSING validation matrix"
+test -f output/figures/validation_matrix.data.json \
+  && echo "OK validation sidecar" || echo "MISSING validation sidecar"
+```
+
+## Checklist
+
+Check the [repository standard](repository-standard.md) and record the commands
+and results when changing figures, results or manuscript claims. The
+[testing guide](guides/testing.md) includes local coverage and manuscript
+validation commands for use when hosted checks are unavailable.
+
+| Check | Pass criteria |
+|-------|---------------|
+| Tests | `tests/` and `python/` all pass |
+| Manuscript sources | Each file listed in `docs/manuscript/config.yaml` exists, is non-empty and has no unresolved placeholders |
+| Documentation | Tracked documentation links resolve and the verification guide has one portable path |
+| Versioning | Package version and release metadata agree |
+| Lint | ruff clean; black clean (`-l 79`) |
+| Render gate | `render.py --check` → "OK — 3 … match the data" |
+| No leftover tokens | `grep -c '{{'` is 0 in all three rendered files |
+| Figures embedded | 16 `![]()` in `manuscript.md`; 10 method/LLM + 4 synthetic + 1 bootstrap + 1 validation PNG in `output/figures/`, with parseable data sidecars |
+| Validation matrix | `scripts/validation/statistical_validation_report.py` reports 9/9 checks passed |
+| Models | `summary.json` `requested_models` are pulled in Ollama |
+| Template PDF | `output/pdf/ntqr_llm_personas_combined.pdf` exists after the targeted template render, has no unresolved `{{TOKEN}}` text, uses red hyperlinks, and uses the compact `margin=0.58in` geometry from `docs/manuscript/config.yaml` |
+
+## Common issues
+
+| Symptom | Fix |
+|---------|-----|
+| `missing summary.json under …` | check that the tracked `outputs/` files are present in the checkout |
+| `none of the requested models are available` | `ollama pull <model>`; check `curl …/api/tags` |
+| `--check` reports DRIFT | re-run `render.py`; do not hand-edit `docs/manuscript/*.md` |
+| a model runs for minutes per call | large model (e.g. `gemma4:latest`); restrict `--set models=[…]` to cached/fast ones |
