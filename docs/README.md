@@ -14,7 +14,7 @@ here.
 | [rendering_pipeline.md](rendering_pipeline.md) | the `{{TOKEN}}`-injection pipeline; how validated numbers reach the prose; the `--check` drift gate |
 | [manuscript_guide.md](manuscript_guide.md) | how to author/extend the manuscript (edit `.tmpl`, add tokens to `_values.py`) |
 | [testing_philosophy.md](testing_philosophy.md) | zero-mock + no-fabricated-data, and why they matter for a generated manuscript |
-| [VERIFICATION.md](VERIFICATION.md) | the post-change verification routine and checklist |
+| [verification.md](verification.md) | the post-change verification routine and checklist |
 | [essays/](essays/) | conceptual background on algebraic evaluation (Dawid–Skene, Regnault, the algebraic-geometry primer) |
 
 ## Getting started

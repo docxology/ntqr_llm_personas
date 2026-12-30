@@ -6,6 +6,11 @@ All notable changes to `ntqr_llm_personas` are documented here. The format follo
 
 ## [Unreleased]
 
+### Fixed
+
+- Kept the full verification routine at `docs/verification.md` so a checkout has a single, portable path.
+- Documented how to run the coverage and manuscript checks locally when hosted workflows are unavailable.
+
 ## [1.0.0] - 2026-12-26
 
 ### Added

@@ -39,7 +39,12 @@ def _broken_links() -> list[str]:
                 if raw.startswith(("http://", "https://", "mailto:", "#")):
                     continue
                 target = urllib.parse.unquote(raw.split("#", 1)[0].strip())
-                if not target or "<" in target or ">" in target or target.startswith("{"):
+                if (
+                    not target
+                    or "<" in target
+                    or ">" in target
+                    or target.startswith("{")
+                ):
                     continue
                 if not (source.parent / target).exists():
                     broken.append(
@@ -48,6 +53,29 @@ def _broken_links() -> list[str]:
     return broken
 
 
+def test_verification_guide_has_one_portable_path_and_full_routine():
+    guide = _PROJECT_ROOT / "docs" / "verification.md"
+    names = (
+        path.relative_to(_PROJECT_ROOT).as_posix()
+        for path in _tracked_markdown()
+    )
+    matches = [
+        name for name in names if name.casefold() == "docs/verification.md"
+    ]
+    assert matches == ["docs/verification.md"]
+    text = guide.read_text(encoding="utf-8")
+    for command in (
+        ".venv/bin/python -m pytest tests/",
+        ".venv/bin/python -m pytest python/",
+        ".venv/bin/ruff check scripts tests",
+        "scripts/manuscript/render.py --check",
+        "scripts/sim/synthetic_recovery_study.py",
+    ):
+        assert command in text
+
+
 def test_tracked_markdown_relative_links_resolve():
     broken = _broken_links()
-    assert broken == [], "Broken relative Markdown links:\n" + "\n".join(broken)
+    assert broken == [], "Broken relative Markdown links:\n" + "\n".join(
+        broken
+    )

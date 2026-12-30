@@ -631,14 +631,19 @@ def test_extract_json_balanced_first_object_cases():
     # Plain object
     assert _llm._extract_json('{"call": "bullish"}') == {"call": "bullish"}
     # Code-fenced response
-    fenced = "Here is the JSON:\n```json\n{\"call\": \"bearish\"}\n```"
+    fenced = 'Here is the JSON:\n```json\n{"call": "bearish"}\n```'
     assert _llm._extract_json(fenced) == {"call": "bearish"}
     # Two adjacent objects: only the first complete object is returned
     adjacent = '{"call": "bullish"}{"call": "bearish"}'
     assert _llm._extract_json(adjacent) == {"call": "bullish"}
     # Trailing prose with braces does not corrupt the first object
-    trailing = 'Result {"call": "bullish", "note": "a } brace"} trailing {not json}'
-    assert _llm._extract_json(trailing) == {"call": "bullish", "note": "a } brace"}
+    trailing = (
+        'Result {"call": "bullish", "note": "a } brace"} trailing {not json}'
+    )
+    assert _llm._extract_json(trailing) == {
+        "call": "bullish",
+        "note": "a } brace",
+    }
     # Nested objects are handled via balanced braces
     nested = '{"call": "bearish", "meta": {"signal": {"x": 1}}}'
     assert _llm._extract_json(nested)["call"] == "bearish"

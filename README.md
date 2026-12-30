@@ -98,7 +98,7 @@ uv pip install --python .venv/bin/python -e python
 ```
 
 These commands use the recorded model votes and analysis artifacts tracked under
-`outputs/`. See the [verification guide](docs/VERIFICATION.md) for the separate
+`outputs/`. See the [verification guide](docs/verification.md) for the separate
 experimental regeneration commands and the native test suites.
 
 Use [docxology/template at the pinned revision](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2)
