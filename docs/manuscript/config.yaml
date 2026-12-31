@@ -8,9 +8,8 @@
 
 paper:
   title: "Recovering LLM-Persona Accuracies from Unlabeled Votes"
-  version: "1.0.0"
+  version: "2026.12.31"
   subtitle: "An algebraic NTQR evaluation study, and why disagreement is not enough"
-  date: "2026-06-01"
 
 authors:
   - name: "Daniel Ari Friedman"
@@ -22,13 +21,14 @@ authors:
     corresponding: true
 
 publication:
-  doi: "10.5281/zenodo.20498699"
-  version_doi: "10.5281/zenodo.20498700"
-  version_record: "https://zenodo.org/records/20498700"
-  journal: "Preprint"
-  volume: "1"
-  pages: "1-N"
-  year: "2026"
+  release_status: "unreleased"
+  doi_status: "Not assigned"
+  archived_edition:
+    version: "1.0.0"
+    date: "2026-06-01"
+    concept_doi: "10.5281/zenodo.20498699"
+    version_doi: "10.5281/zenodo.20498700"
+    version_record: "https://zenodo.org/records/20498700"
   github_repository: "docxology/ntqr_llm_personas"
   repository_url: "https://github.com/docxology/ntqr_llm_personas"
 
@@ -75,10 +75,7 @@ testing:
 
 manuscript_dir: docs/manuscript
 
+# The preparation script splits these generated sources into render sections.
 files:
-  - "00_abstract.md"
-  - "01_introduction.md"
-  - "02_methods.md"
-  - "03_results.md"
-  - "04_discussion.md"
-  - "99_references.md"
+  - "manuscript.md"
+  - "supplemental.md"

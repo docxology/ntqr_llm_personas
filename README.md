@@ -130,8 +130,10 @@ PDF and HTML are written to `output/pdf/` and `output/web/`.
 
 ## Cite
 
-Archived on Zenodo — cite the **concept DOI** (always resolves to the latest
-version): [`10.5281/zenodo.20498699`](https://doi.org/10.5281/zenodo.20498699).
+This checkout tracks [unreleased development](docs/guides/versioning-and-releases.md).
+Record the commit for a local build. To cite the archived study, use the
+version DOI below. The **concept DOI** resolves to the latest deposited
+version at [`10.5281/zenodo.20498699`](https://doi.org/10.5281/zenodo.20498699).
 The v1.0.0 record is [`10.5281/zenodo.20498700`](https://doi.org/10.5281/zenodo.20498700).
 Machine-readable metadata lives in [`CITATION.cff`](CITATION.cff),
 [`.zenodo.json`](.zenodo.json), and [`codemeta.json`](codemeta.json).
@@ -143,7 +145,7 @@ Machine-readable metadata lives in [`CITATION.cff`](CITATION.cff),
   year      = {2026},
   publisher = {Zenodo},
   version   = {1.0.0},
-  doi       = {10.5281/zenodo.20498699},
-  url       = {https://doi.org/10.5281/zenodo.20498699}
+  doi       = {10.5281/zenodo.20498700},
+  url       = {https://doi.org/10.5281/zenodo.20498700}
 }
 ```

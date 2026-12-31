@@ -11,12 +11,15 @@ pytest *and* standalone:
 
 from __future__ import annotations
 
+from datetime import date
 import json
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -303,52 +306,91 @@ def test_pdf_style_uses_red_links_tight_margins_and_no_placeholder_doi():
         assert key in preamble
     assert "allcolors=blue" not in preamble
     assert 'geometry: "margin=0.58in"' in config
-    # Post-publication: real Zenodo DOIs are wired in (concept on the PDF cover,
-    # version for the v1.0.0 record). Guard against regressions to empty/placeholder.
-    assert 'doi: "10.5281/zenodo.20498699"' in config
-    assert 'version_doi: "10.5281/zenodo.20498700"' in config
-    assert 'doi: ""' not in config
-    assert "zenodo.1000001" not in config  # no dry-run placeholder DOI
-    assert 'github_repository: "docxology/ntqr_llm_personas"' in config
+    data = yaml.safe_load(config)
+    pub = data["publication"]
+    assert pub["release_status"] == "unreleased"
+    assert pub["doi_status"] == "Not assigned"
+    assert "date" not in data["paper"]
+    for key in ("doi", "version_doi", "version_record", "date_released"):
+        assert key not in pub
+    assert "zenodo.1000001" not in config
+    assert pub["github_repository"] == "docxology/ntqr_llm_personas"
     assert (
-        'repository_url: "https://github.com/docxology/ntqr_llm_personas"'
-        in config
+        pub["repository_url"]
+        == "https://github.com/" + pub["github_repository"]
     )
     assert "TBD" not in config
 
 
 def test_public_release_metadata_files_match_config():
     repo = SCRIPTS.parent
-    citation = repo / "CITATION.cff"
-    zenodo = repo / ".zenodo.json"
-    codemeta = repo / "codemeta.json"
-    for path in (
-        citation,
-        zenodo,
-        codemeta,
-        repo / "LICENSE",
-        repo / "NOTICE",
-    ):
-        assert path.exists(), path.name
-    citation_text = citation.read_text()
-    zenodo_json = json.loads(zenodo.read_text())
-    codemeta_json = json.loads(codemeta.read_text())
-    assert "Recovering LLM-Persona Accuracies" in citation_text
-    assert 'version: "1.0.0"' in citation_text
-    assert "https://github.com/docxology/ntqr_llm_personas" in citation_text
-    assert "docxology/projects" not in citation_text
-    assert zenodo_json["version"] == "1.0.0"
-    assert zenodo_json["license"] == "Apache-2.0"
-    assert codemeta_json["version"] == "1.0.0"
-    assert codemeta_json["codeRepository"] == (
-        "https://github.com/docxology/ntqr_llm_personas"
+    project = tomllib.loads((repo / "pyproject.toml").read_text())["project"]
+    version = project["version"]
+    assert re.fullmatch(r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}", version)
+    date.fromisoformat(version.replace(".", "-"))
+    lock = tomllib.loads((repo / "uv.lock").read_text())
+    assert [
+        pkg["version"]
+        for pkg in lock["package"]
+        if pkg["name"] == project["name"]
+        and pkg["source"] == {"editable": "."}
+    ] == [version]
+    headings = re.findall(
+        r"^## \[[0-9].*$", (repo / "CHANGELOG.md").read_text(), re.MULTILINE
     )
-    # Sidecars must carry the published concept DOI and agree with config.yaml.
-    config_text = (repo / "docs" / "manuscript" / "config.yaml").read_text()
-    concept_doi = "10.5281/zenodo.20498699"
-    assert f'doi: "{concept_doi}"' in config_text
-    assert f'doi: "{concept_doi}"' in citation_text
-    assert codemeta_json["identifier"] == f"https://doi.org/{concept_doi}"
+    assert headings[0] == f"## [{version}] (planned)"
+    assert sum(row.startswith(f"## [{version}]") for row in headings) == 1
+    assert "## [1.0.0] - 2026-12-26" in headings
+
+    cfg = yaml.safe_load((REFERENCES.parent / "config.yaml").read_text())
+    assert cfg["paper"]["version"] == version
+    assert cfg["files"] == ["manuscript.md", "supplemental.md"]
+    citation = yaml.safe_load((repo / "CITATION.cff").read_text())
+    code = json.loads((repo / "codemeta.json").read_text())
+    zenodo = json.loads((repo / ".zenodo.json").read_text())
+    for data in (citation, code, zenodo):
+        assert data["version"] == version
+        assert "doi" not in data
+    assert "date-released" not in citation and "identifiers" not in citation
+    assert "identifier" not in code
+    assert "publication_date" not in zenodo
+    assert "Recovering LLM-Persona Accuracies" in citation["title"]
+    assert (
+        citation["title"]
+        == code["name"]
+        == zenodo["title"]
+        == cfg["paper"]["title"]
+    )
+    assert (
+        citation["repository-code"]
+        == code["codeRepository"]
+        == cfg["publication"]["repository_url"]
+    )
+    assert citation["license"] == zenodo["license"] == "Apache-2.0"
+    for name in ("LICENSE", "NOTICE"):
+        assert (repo / name).is_file()
+
+    # The preferred citation applies to the archived software and study.
+    archive = citation["preferred-citation"]
+    released = cfg["publication"]["archived_edition"]
+    assert archive["type"] == "software"
+    assert archive["version"] == released["version"] == "1.0.0"
+    assert archive["date-released"] == released["date"] == "2026-06-01"
+    assert (
+        archive["doi"] == released["version_doi"] == "10.5281/zenodo.20498700"
+    )
+    assert (
+        archive["url"]
+        == released["version_record"]
+        == "https://zenodo.org/records/20498700"
+    )
+    assert (
+        archive["identifiers"][0]["value"]
+        == released["concept_doi"]
+        == "10.5281/zenodo.20498699"
+    )
+    assert archive["title"] == citation["title"]
+    assert archive["authors"] == citation["authors"]
 
 
 def test_public_docs_do_not_leak_private_paths_or_repo_slug():
@@ -543,24 +585,33 @@ def test_template_hydration_outputs_are_valid():
     if not out_dir.exists() or not data_file.exists():
         print("[SKIP] template hydration has not been run")
         return
-    expected = {
+    expected = [
         "00_abstract.md",
         "01_introduction.md",
         "02_methods.md",
         "03_results.md",
         "04_discussion.md",
         "05_figure_specification.md",
-        "99_references.md",
         "S01_supplemental.md",
-    }
+        "99_references.md",
+    ]
     files = {p.name for p in out_dir.glob("*.md")}
-    assert expected <= files
+    assert files == set(expected) | {"preamble.md"}
+    generated = (out_dir / "config.yaml").read_text()
+    assert "# Generated manuscript ordering" in generated
+    config = yaml.safe_load(generated)
+    source = yaml.safe_load((REFERENCES.parent / "config.yaml").read_text())
+    assert config["files"] == config["front_matter"]["files"] == expected
+    assert config["paper"] == source["paper"]
+    assert config["publication"] == source["publication"]
     values = json.loads(data_file.read_text())
     assert values["Q"]
     published_links = []
     for md in out_dir.glob("*.md"):
         text = md.read_text()
         assert not render._TOKEN.findall(text), md.name
+        for link in re.findall(r"\]\(([^():]+\.md)\)", text):
+            assert (out_dir / link).is_file(), (md.name, link)
         published_links.extend(
             re.findall(r"!\[.*?\]\(([^)]+\.png)\)", text, re.S)
         )
