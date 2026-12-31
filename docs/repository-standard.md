@@ -114,7 +114,7 @@ Additional rules:
   1. `pyproject.toml` → `[project].version`
   2. package `__version__` (`src/<package>/__init__.py`)
   3. `CITATION.cff` → `version`
-  4. newest released `CHANGELOG.md` heading
+  4. first numbered `CHANGELOG.md` heading, marked `(planned)` before release
 - `CHANGELOG.md` MUST follow Keep a Changelog and SHOULD keep an `Unreleased`
   section.
 - Releases SHOULD add `docs/releases/v<version>.md` and record validation

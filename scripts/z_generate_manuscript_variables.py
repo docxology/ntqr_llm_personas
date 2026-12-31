@@ -18,6 +18,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
 MANUSCRIPT_DIR = ROOT / "docs" / "manuscript"
 OUT_DIR = ROOT / "outputs" / "llm" / "multi_llm_personas_evaluation"
@@ -243,7 +245,10 @@ def _template_path_text(text: str) -> str:
     for image, _ in FIGURES:
         source_link = f"(../../{image.relative_to(ROOT).as_posix()})"
         text = text.replace(source_link, f"(../figures/{image.name})")
-    return text
+    # Read the same tracked companions from output/web and output/manuscript.
+    return text.replace("](../essays/", "](../../docs/essays/").replace(
+        "](supplemental.md)", "](../../docs/manuscript/supplemental.md)"
+    )
 
 
 def _split_main(text: str) -> dict[str, str]:
@@ -264,7 +269,7 @@ def _split_main(text: str) -> dict[str, str]:
 
 
 def _copy_auxiliary_files() -> None:
-    for name in ("config.yaml", "preamble.md", "references.bib"):
+    for name in ("preamble.md", "references.bib"):
         src = MANUSCRIPT_DIR / name
         if src.exists():
             shutil.copy2(src, OUTPUT_MANUSCRIPT / name)
@@ -334,11 +339,16 @@ def main() -> int:
     config = OUTPUT_MANUSCRIPT / "config.yaml"
     roster = [name for name in sections if name != SECTION_FILES["references"]]
     roster.extend(("S01_supplemental.md", SECTION_FILES["references"]))
-    ordering = "\n".join(f"    - {name}" for name in roster)
-    with config.open("a", encoding="utf-8") as handle:
-        handle.write(
-            f"\n# Generated manuscript ordering\nfront_matter:\n  files:\n{ordering}\n"
-        )
+    source = (MANUSCRIPT_DIR / "config.yaml").read_text(encoding="utf-8")
+    data = yaml.safe_load(source)
+    data["files"] = roster
+    data.setdefault("front_matter", {})["files"] = roster.copy()
+    config.write_text(
+        # This marker tells Template to preserve the generated section order.
+        "# Generated manuscript ordering\n"
+        + yaml.safe_dump(data, sort_keys=False, allow_unicode=True),
+        encoding="utf-8",
+    )
     _copy_figures()
     write_registries(ROOT, main_text, values, FIGURES)
     print(OUTPUT_DATA / "manuscript_variables.json")

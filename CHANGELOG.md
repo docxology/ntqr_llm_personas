@@ -1,10 +1,19 @@
 # Changelog
 
 All notable changes to `ntqr_llm_personas` are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Development uses [calendar versions](docs/guides/versioning-and-releases.md).
 
 ## [Unreleased]
+
+## [2026.12.31] (planned)
+
+### Changed
+
+- Separate development metadata from the published study and its Zenodo records.
+- Declare the generated article and supplement as the manuscript sources.
+  Preparation lists the rendered sections in reading order and resolves
+  their links from the output tree.
 
 ### Fixed
 

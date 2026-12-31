@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: If you use this software or manuscript, please cite this repository and the Zenodo record for the release.
+message: For development builds, record the commit. Use the preferred citation for the archived software and study.
 title: Recovering LLM-Persona Accuracies from Unlabeled Votes
 type: software
 authors:
@@ -7,17 +7,24 @@ authors:
     given-names: Daniel Ari
     orcid: "https://orcid.org/0000-0001-6232-9096"
     affiliation: Active Inference Institute
-version: "1.0.0"
-date-released: "2026-06-01"
+version: "2026.12.31"
 license: Apache-2.0
-doi: "10.5281/zenodo.20498699"
-identifiers:
-  - type: doi
-    value: "10.5281/zenodo.20498699"
-    description: Concept DOI (resolves to the latest version)
-  - type: doi
-    value: "10.5281/zenodo.20498700"
-    description: Version DOI (v1.0.0)
+preferred-citation:
+  type: software
+  title: Recovering LLM-Persona Accuracies from Unlabeled Votes
+  authors:
+    - family-names: Friedman
+      given-names: Daniel Ari
+      orcid: "https://orcid.org/0000-0001-6232-9096"
+      affiliation: Active Inference Institute
+  version: "1.0.0"
+  date-released: "2026-06-01"
+  doi: "10.5281/zenodo.20498700"
+  url: "https://zenodo.org/records/20498700"
+  identifiers:
+    - type: doi
+      value: "10.5281/zenodo.20498699"
+      description: Concept DOI (resolves to the latest version)
 repository-code: "https://github.com/docxology/ntqr_llm_personas"
 keywords:
   - algebraic evaluation
