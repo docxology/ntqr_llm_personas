@@ -8,6 +8,7 @@ All notable changes to `ntqr_llm_personas` are documented here. The format follo
 
 ### Fixed
 
+- Fixed repeated frequency and response queries in `ObservedVoteCounts` for arbitrary binary ensembles, including pairs supplied as iterators.
 - Kept the full verification routine at `docs/verification.md` so a checkout has a single, portable path.
 - Documented how to run the coverage and manuscript checks locally when hosted workflows are unavailable.
 
