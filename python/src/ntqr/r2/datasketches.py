@@ -1,4 +1,5 @@
 """@author: Andrés Corrada-Emmanuel."""
+
 import math, itertools
 
 # The mathematics of evaluating finite samples is, by construction, one
@@ -522,7 +523,7 @@ class ObservedVoteCounts:
         0. Determine the size of the ensemble and that all provided
            vote patterns conform to it.
         1. No negative counts.
-        2. Initialize all possible vote patterns by the trio.
+        2. Initialize all possible vote patterns for the ensemble.
         3. The empty test - all counts zero - is not allowed.
         """
 
@@ -536,9 +537,7 @@ class ObservedVoteCounts:
         # Construct the binary vote patterns for an ensemble
         # of this size
         self.ensemble_size = ensemble_sizes[0]
-        self.vote_patterns = itertools.product(
-            *["ab" for i in range(self.ensemble_size)]
-        )
+        patterns = itertools.product("ab", repeat=self.ensemble_size)
 
         # Make sure all patterns have a non-negative count.
         object.__setattr__(
@@ -546,7 +545,7 @@ class ObservedVoteCounts:
             "vote_counts",
             {
                 vote_pattern: self.vote_counts.get(vote_pattern, 0)
-                for vote_pattern in self.vote_patterns
+                for vote_pattern in patterns
             },
         )
 
@@ -558,6 +557,11 @@ class ObservedVoteCounts:
         # The empty test is not allowed
         if self.test_size == 0:
             raise ValueError("The empty test is not allowed.")
+
+    @property
+    def vote_patterns(self) -> Iterable[Votes]:
+        """Expose a reusable view of the normalized binary vote patterns."""
+        return self.vote_counts.keys()
 
     def to_frequencies_exact(self) -> VoteFrequencies:
         """
@@ -609,12 +613,8 @@ class ObservedVoteCounts:
             classifying items in the test.
 
         """
-        vote_frequencies = self.to_frequencies_exact()
-        return sum(
-            [
-                vote_frequencies[votes]
-                for votes in classifier_label_votes(classifier, label)
-            ]
+        return sympy.Rational(
+            self.classifier_label_responses(classifier, label), self.test_size
         )
 
     def classifier_label_responses(self, classifier: int, label: Label) -> int:
@@ -624,9 +624,9 @@ class ObservedVoteCounts:
         Parameters
         ----------
         classifier : int
-            DESCRIPTION.
+            Index of the classifier.
         label : Label
-            DESCRIPTION.
+            The label to count.
 
         Returns
         -------
@@ -635,10 +635,10 @@ class ObservedVoteCounts:
 
         """
         return sum(
-            [
-                self.vote_counts[votes]
-                for votes in classifier_label_votes(classifier, label)
-            ]
+            self.vote_counts[votes]
+            for votes in classifier_label_votes(
+                classifier, label, self.vote_patterns
+            )
         )
 
     def pair_label_frequency(
@@ -661,17 +661,11 @@ class ObservedVoteCounts:
             same label when classifying items in the test.
 
         """
-        vote_frequencies = self.to_frequencies_exact()
-        return sum(
-            [
-                vote_frequencies[votes]
-                for votes in classifiers_labels_votes(pair, (label, label))
-            ]
+        return sympy.Rational(
+            self.pair_label_responses(pair, label), self.test_size
         )
 
-    def pair_label_responses(
-        self, pair: Iterable[int], label: Label
-    ) -> sympy.Rational:
+    def pair_label_responses(self, pair: Iterable[int], label: Label) -> int:
         """
         Computes number of times a pair voted with the same label.
 
@@ -689,10 +683,10 @@ class ObservedVoteCounts:
 
         """
         return sum(
-            [
-                self.vote_counts[votes]
-                for votes in classifiers_labels_votes(pair, (label, label))
-            ]
+            self.vote_counts[votes]
+            for votes in classifiers_labels_votes(
+                tuple(pair), (label, label), self.vote_patterns
+            )
         )
 
     def pair_frequency_moment(
@@ -720,6 +714,7 @@ class ObservedVoteCounts:
         sympy.Rational:
             The pair frequency moment as a Fraction object
         """
+        pair = tuple(pair)
         label_frequencies = [
             self.classifier_label_frequency(classifier, label)
             for classifier in pair
@@ -734,7 +729,7 @@ class ObservedVoteCounts:
         """All the label pair frequency moments."""
         return {
             pair: self.pair_frequency_moment(pair, label)
-            for pair in trio_pairs
+            for pair in itertools.combinations(range(self.ensemble_size), 2)
         }
 
     def trio_frequency_moment(self) -> sympy.Rational:

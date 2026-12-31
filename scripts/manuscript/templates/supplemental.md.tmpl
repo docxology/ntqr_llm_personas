@@ -214,7 +214,7 @@ refresh=true` run needs a live Ollama.
 ```bash
 # 1. Project test suite (no network, no Ollama, no TeX):
 .venv/bin/python -m pytest tests/ -q                      # {{N_SCRIPT_TESTS}} tests
-#   or: cd python && ../.venv/bin/python -m pytest -q     # {{N_LIB_TESTS}} library tests
+#   or: cd python && ../.venv/bin/python -m pytest -q     # {{N_LIB_TESTS}} library test functions
 
 # 2. Regenerate the multi-LLM sweep from the cache (JSON + figures):
 .venv/bin/python scripts/llm/multi_llm_personas_evaluation.py

@@ -19,6 +19,11 @@ Expected: `tests/` all pass (`test_llm_analysis.py`, `test_recovery.py`,
 the scenario bootstrap, the offline validation report, and the renderer are all
 tested with no I/O to models.
 
+The vendored suite checks repeated vote queries for two, three and four
+binary classifiers against exact counts and rational frequencies. Run
+`.venv/bin/python -m pytest python/tests/r2/test_datasketches.py -q`
+to isolate those checks and the comparison with the original trio evaluator.
+
 ## 2. Lint / format
 
 ```bash
